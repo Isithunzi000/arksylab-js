@@ -61,6 +61,6 @@ test('profile locale is fixed per host; adverb carriers are declared', () => {
 test('keyed display markers carry the pass tag in both host profiles', () => {
   assert.equal(arkadiaProfile.markers.open, 'w ArkSylab:');
   assert.equal(arkadiaProfile.markers.keyed, 'w ArkSylab (haslo):');
-  assert.equal(genericProfile.markers.open, 'in Sylab:');
-  assert.equal(genericProfile.markers.keyed, 'in Sylab (pass):');
+  assert.equal(genericProfile.markers.open, 'in ArkSylab:');
+  assert.equal(genericProfile.markers.keyed, 'in ArkSylab (pass):');
 });

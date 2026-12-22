@@ -9,8 +9,8 @@ export function createGenericProfile(overrides = {}) {
     carrierCommands: Object.freeze(['whisper', 'say', 'psay', 'shout', 'pshout', "'", '"']),
     sendPrefixes: Object.freeze({ open: 'as', keyed: 'ash' }),
     markers: Object.freeze({
-      open: 'in Sylab:',
-      keyed: 'in Sylab (pass):',
+      open: 'in ArkSylab:',
+      keyed: 'in ArkSylab (pass):',
     }),
     raceToDialectKey: Object.freeze({}),
     fallbackDialectKey: 'human',
