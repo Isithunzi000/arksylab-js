@@ -1,7 +1,7 @@
-# Pomoce komend gry istotne dla ArkSylab
+# Game help excerpts relevant to ArkSylab
 
-Fragmenty pomocy gry (publiczne), na ktorych opiera sie projekt.
-Zapisane bez znakow diakrytycznych, zgodnie z konwencja gry.
+Fragments of the game's public help the design is based on. Stored
+without diacritics, per the game's convention.
 
 ## powiedz
 
@@ -21,7 +21,8 @@ SKLADNIA
 
 ```
 KOMENDA
-    ppowiedz - rozbudowane komunikowanie sie z innymi w tej samej lokacji
+    ppowiedz - rozbudowane komunikowanie sie z innymi w tej samej
+    lokacji
 
 SKLADNIA
     ppowiedz [jak] <tekst>
@@ -31,8 +32,8 @@ SKLADNIA
     "[jak] do <kogo> <tekst>
 ```
 
-`[jak]` - opcjonalny przyslowek okreslajacy sposob mowienia.
-Komenda skracana cudzyslowem bez spacji.
+`[jak]` - an optional adverb describing the manner of speaking. The
+command is shortened with a quote mark without a space.
 
 ## krzyknij / pkrzyknij
 
@@ -42,8 +43,8 @@ SKLADNIA
     pkrzyknij <jak> <tekst>
 ```
 
-Krzyk slyszany w lokacji i lokacjach sasiednich; `pkrzyknij` daje
-opcjonalny przyslowek.
+The shout is heard in the location and the neighboring ones; `pkrzyknij`
+adds an optional adverb.
 
 ## szepnij
 
@@ -71,9 +72,9 @@ autokorekta <wlacz/wylacz/+/->
           kropka, znak zapytania, wykrzyknik, przecinek lub srednik).
 ```
 
-Znaczenie dla pluginu: transformacja po stronie serwera, zalezna od
-opcji NADAWCY; odbiorca musi akceptowac oba warianty przez normalizacje
-(USTALENIA pkt 6). Sylabowy ladunek nigdy nie konczy sie na
-`. ? ! , ;`, wiec przy wlaczonej opcji dostaje doklejana kropke,
-a pierwsza sylaba zostaje skapitalizowana - oba stany sa odwracalne
-przez `male litery + odiciecie koncowej interpunkcji`.
+Meaning for the plugin: a server-side transformation that depends on
+the SENDER's option; the receiver must accept both variants through
+normalization (DECISIONS sec. 6). A syllabic payload never ends with
+`. ? ! , ;`, so with the option enabled it gets a dot appended and its
+first syllable capitalized - both states are reversible via `lowercase
++ stripping trailing punctuation`.

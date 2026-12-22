@@ -1,60 +1,77 @@
-# ArkSylab
+# arksylab-js
 
-Biblioteka i pluginy tekstowe (zero grafiki, zero okienek) dla trzech
-klientow Arkadii: Dargoth, WWW (przegladarkowy) i Mudlet.
+**arksylab-js** is the protocol core of ArkSylab — steganographic,
+syllable-based speech camouflage for MUD games — packaged as a universal
+JavaScript library. It carries the complete wire protocol (6-bit syllabic
+encoding, six racial dialect tables, optional ChaCha20-Poly1305 keyed
+mode, speaking-line detection and decoding) with zero dependencies, as
+pure ESM for Node.js >= 18 and modern browsers.
 
-Idea: tresc komend mowienia (`szepnij`, `powiedz`, `ppowiedz`, `krzyknij`,
-`pkrzyknij`) jest zamieniana na sylabowy ciag wygladajacy jak obcy jezyk
-(klimat fantasy), a plugin po stronie odbiorcy odkodowuje go z powrotem na
-tekst jawny. Szesc dialektow rasowych (`ludzki`, `elfi`, `gnomi`,
-`krasnoludzki`, `polelfi`, `ogrzy`) - domyslnie dialekt dobierany automatycznie
-z rasy postaci (GMCP `Char.Info`). Dwa tryby:
+The package is host-agnostic: it ships with a ready-made profile for the
+MUD Arkadia — a Polish-speaking game, so carrier commands, speaking-line
+shapes and marker strings are Polish domain constants — and adapts to
+any other game through a host profile (carrier commands, line patterns,
+marker strings, per-carrier limits). Frame constants (markers, syllable
+tables, frame layout) are a fixed interoperability contract between
+communicating clients.
 
-- **otwarty** (`as <komenda> ...`) - staly publiczny slownik sylab; tresc
-  jest JAWNA, format to przebranie, nie szyfr;
-- **haslowy** (`ash <komenda> ...`) - ChaCha20-Poly1305 z klucza wyprowadzonego
-  ze wspolnego hasla; sylaby to opancerzenie szyfrogramu.
+## Idea
 
-Telepatia pozostaje wylacznie w domenie ArkSzeptu - ArkSylab jej nie dotyka.
+The content of speaking commands (`szepnij`, `powiedz`, `ppowiedz`,
+`krzyknij`, `pkrzyknij`) is converted into a syllable stream that reads
+like a foreign in-game language (fantasy flavor), and the plugin on the
+receiver's side decodes it back into plain text. Six racial dialects
+(`ludzki`, `elfi`, `gnomi`, `krasnoludzki`, `polelfi`, `ogrzy`) — by
+default the dialect is picked automatically from the character race
+(GMCP `Char.Info`). Two modes:
+
+- **open** (`as <command> ...`) - fixed public syllable dictionary; the
+  content is PLAINTEXT, the format is a disguise, not a cipher;
+- **keyed** (`ash <command> ...`) - ChaCha20-Poly1305 with a key derived
+  from a shared passphrase; the syllables are armor for the ciphertext.
+
+Telepathy stays exclusively in ArkSzept's domain - ArkSylab does not
+touch it.
 
 ## Status
 
-Fala 0 zakonczona (2026-12-22): repozytorium przelaczone na wzorzec
-library-vendor (to repo = zrodlo prawdy o protokole, osobne repo per klient).
-Nastepny krok: etap 1 - pakiet rdzeniowy i testy w tym repo.
-Wszystkie decyzje projektowe: [docs/USTALENIA.md](docs/USTALENIA.md).
-Plan prac: [docs/PLAN-ETAPOW.md](docs/PLAN-ETAPOW.md).
+Wave 0 completed (2026-12-22): repository switched to the
+library-vendor model (this repo is the protocol source of truth; one
+repo per client). Next: stage 1 - core package and tests in this repo.
+All design decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+Work plan: [docs/STAGE-PLAN.md](docs/STAGE-PLAN.md).
 
-## Repozytoria
+## Repositories
 
-- `Isithunzi000/arksylab-js` (to repo) - rdzen protokolu, dokumenty
-  normatywne, tabele sylab, testy;
-- `Isithunzi000/arkadia-dargoth-arksylab` - plugin klienta Dargoth;
-- `Isithunzi000/www-arkadia_arksylab` - plugin klienta WWW;
-- `Isithunzi000/arkadia-mudlet-arksylab` - port Lua dla Mudlet 5.0.1.
+- `Isithunzi000/arksylab-js` (this repo) - protocol core, normative
+  documents, syllable tables, tests;
+- `Isithunzi000/arkadia-dargoth-arksylab` - Dargoth client plugin;
+- `Isithunzi000/www-arkadia_arksylab` - WWW client plugin;
+- `Isithunzi000/arkadia-mudlet-arksylab` - Lua port for Mudlet 5.0.1.
 
-Szczegoly przeplywow: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md).
+Flow details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Dokumenty
+## Documents
 
-- [docs/USTALENIA.md](docs/USTALENIA.md) - decyzje projektowe (normatywne)
-- [docs/SPEC-RAMKA.md](docs/SPEC-RAMKA.md) - format ramki i kodowanie sylabowe
-- [docs/TABELE-SYLAB.md](docs/TABELE-SYLAB.md) - zasady skladu tabel sylab
-  i uzasadnienie lore per dialekt
-- [docs/LOGI-FORMATY.md](docs/LOGI-FORMATY.md) - ksztalty linii mowienia
-  w grze (zebrane z logow sesji, zanonimizowane)
-- [docs/POMOCE-GRE.md](docs/POMOCE-GRE.md) - pomoce komend gry istotne
-  dla pluginu
-- [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md) - repozytoria, wzorzec
-  vendor, lancuchy publikacji
-- [docs/PLAN-ETAPOW.md](docs/PLAN-ETAPOW.md) - etapy prac i punkty otwarte
+- [docs/DECISIONS.md](docs/DECISIONS.md) - design decisions (normative)
+- [docs/SPEC-FRAME.md](docs/SPEC-FRAME.md) - frame format and syllabic
+  encoding
+- [docs/SYLLABLE-TABLES.md](docs/SYLLABLE-TABLES.md) - syllable table
+  composition rules and per-dialect lore rationale
+- [docs/LINE-FORMATS.md](docs/LINE-FORMATS.md) - in-game speaking line
+  shapes (mined from session logs, anonymized)
+- [docs/GAME-HELP.md](docs/GAME-HELP.md) - game help excerpts relevant
+  to the plugin
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - repositories, vendor
+  model, publication chains
+- [docs/STAGE-PLAN.md](docs/STAGE-PLAN.md) - work stages and open points
 
-## Zasady repozytorium
+## Repository rules
 
-- Zero danych wrazliwych: imiona i nicki graczy z logow nigdy nie trafiaja
-  do repo (przyklady w dokumentach sa generyczne lub syntetyczne).
-- Zero wulgaryzmow w tresci i komunikatach.
-- Zawartosc utrzymywana w standardzie „bezpiecznym do upublicznienia";
-  widocznosc repo decyduje wlasciciel.
-- Publikacja na zewnetrznych serwisach (katalog Dargoth, AMO, serwis
-  pakietow Mudlet) wylacznie na jawne polecenie wlasciciela.
+- Zero sensitive data: player names and nicknames from logs never enter
+  the repo (examples in the documents are generic or synthetic).
+- Zero profanity in content and messages.
+- Content is maintained at a "safe to publish" standard; repository
+  visibility is the owner's call.
+- Publication to external services (Dargoth catalog, AMO, Mudlet package
+  service) only on the owner's explicit order.

@@ -1,0 +1,172 @@
+# ArkSylab design decisions (normative)
+
+Status: 2026-12-22. This document supersedes chat agreements; all
+decisions are closed unless marked otherwise. Translated to English in
+the wave 0.5 language pass; the Polish game-domain literals (commands,
+dialect names, marker strings) are wire constants and stay unchanged.
+
+## 1. Scope
+
+- Covered commands: `szepnij`, `powiedz`, `ppowiedz`, `krzyknij`,
+  `pkrzyknij` (also apostrophe shortcuts: `'text` = powiedz, `"text`
+  = ppowiedz).
+- Telepathy: out of scope (ArkSzept's domain).
+- Zero collision with ArkSzept: markers `123ABC`/`123ABD` contain
+  digits, the syllable alphabet has none; the recognition sets are
+  disjoint.
+
+## 2. Plugin commands
+
+```
+/arksylab haslo <haslo>        sets the passphrase in session memory
+/arksylab haslo reset          clears the passphrase (back to open mode)
+/arksylab dialekt auto         default dialect = character race from GMCP
+/arksylab dialekt elfi|gnomi|krasnoludzki|polelfi|ludzki|ogrzy
+/arksylab kolory               lists current colors
+/arksylab kolory otwarte <kolor>
+/arksylab kolory haslowe <kolor>
+/arksylab status               state: passphrase, dialect, colors, stats
+/arksylab pomoc | help         full help (both aliases, identical text)
+```
+
+- The passphrase is kept only in session memory (decision: no durable
+  storage).
+- The dialect is chosen per character (`api.storage.character`); `auto`
+  maps the character race from the GMCP `Char.Info.race` package (sent
+  by the MUD automatically at login) through a mapping table. Unknown
+  race = `ludzki` (graceful fallback). Exact race string values to be
+  verified live during implementation (they do not appear in logs).
+- Colors: two (open, keyed); names from the client palette, the adapter
+  maps them; no per-channel configuration (zero graphics, simple model).
+- Unknown color/dialect name = error message + list of valid ones.
+- Unknown `/arksylab ...` command = short help is printed.
+
+## 3. Sending
+
+```
+as <speaking command> <content>     open encoding
+ash <speaking command> <content>    keyed encoding
+```
+
+- The plugin validates the first token after the prefix; it must be one
+  of the speaking commands (also `'` and `"`). Unknown token = refusal
+  with a message, nothing is sent to the game.
+- The apostrophe form behaves 1:1: `as 'co tam` sends `'bubabaka ...`.
+- ppowiedz: an optional adverb passes through untouched:
+  `ash "wesolo do elfa czesc` -> `"wesolo bubabaka ...`.
+- Recipient/content boundary in commands with a recipient (`szepnij X
+  ...`, `powiedz do X ...`): matching against beings known from the
+  location (GMCP/room objects), longest matching prefix; no match =
+  refusal with a message. No guessing.
+- The encoding dialect = the dialect configured for the character
+  (sec. 2); the ID travels in the frame header (SPEC-FRAME sec. 2).
+- Length limit: about 1175 chars of plaintext in keyed mode, about 1200
+  in open mode, per one game line. Above that = refusal with a message.
+  Multi-line variant: none (v1 decision).
+
+## 4. Reception and display (invariants)
+
+- Replacement rule: the game prefix stays byte for byte (including the
+  space-before-colon variant), the payload is replaced by the marker +
+  content:
+  - open mode: `X mowi: w ArkSylab: <content>`
+  - keyed mode: `X mowi: w ArkSylab (haslo): <content>`
+- Colors: prefix in the default color, marker and content in the mode
+  color (`/arksylab kolory`).
+- Own echo identically, e.g. `Szepczesz do X: w ArkSylab (haslo): <content>`.
+- **One-line invariant:** zero gags, zero appended lines, zero tooltips.
+  The plugin never changes the number of game lines.
+- A failed decode attempt (foreign passphrase, no passphrase set,
+  corrupted stream): the line passes through untouched ("if it cannot
+  decode it, it does not"). An optional subtle `[ArkSylab?]` marker under
+  a switch - off by default (open point, sec. 8).
+
+## 5. Cryptographic model and dialects
+
+- Keyed mode: ChaCha20-Poly1305; key = scrypt(passphrase, fixed
+  documented salt, parameters to be confirmed at implementation time);
+  a random 12-byte nonce per message.
+- Open mode: plaintext bytes + a checksum (CRC8) in the frame.
+- **Racial dialects (6 tables):** `ludzki` (ID 0, default), `elfi` (1),
+  `gnomi` (2), `krasnoludzki` (3), `polelfi` (4), `ogrzy` (5); IDs 6-7
+  reserved. Each table: 64 CV syllables, 2 letters, pure ASCII; shared
+  vowel set (a e i o u y), differentiation through consonants
+  (SPEC-FRAME sec. 1).
+- The table is FIXED and PUBLIC; the passphrase does NOT permute the
+  table. The passphrase feeds only the cipher; the dialect ID travels
+  in plaintext in the header (the dialect is not secret - it is the RP
+  layer).
+- Line detection: a candidate is checked against the union of all
+  tables; at decode time, for every split point K=1..8 the tables are
+  tried in order - CRC/tag validation picks the winner.
+- No PFS; a leaked passphrase = the whole history. Explained plainly in
+  the user-facing documentation.
+- Open mode = plaintext in disguise; a capital-letter warning in the
+  plugin help and README.
+
+## 6. Detection and decoding
+
+- Line pattern: subject (1-60 chars, multi-word allowed) + verb
+  (`mowi|szepcze|krzyczy`) + middle segment of 0-4 words (`do ciebie` /
+  locative complement / adverb) + colon (optional preceding space) +
+  payload. Case-insensitive matching.
+- Candidate: >= 80% of the payload tokens are 2-letter syllables from
+  the dictionary (union of all tables).
+- Unknown recipient/content boundary (multi-word recipients, locative
+  complements): scan of split points K = 1..8 from the end of the
+  payload; the first attempt (table x split point) that passes
+  validation (CRC/tag) wins.
+- Normalization before parsing: lowercase + stripping trailing
+  punctuation (a player's autocorrect may capitalize the first letter
+  and append a dot; normalization is idempotent for both option
+  states).
+- Order of attempts: normalization -> syllable parsing -> validation.
+
+## 7. Capacity and costs (hard numbers from the existing transport code)
+
+- Game input limit: 4096 B per command; protocol ceiling 3800 chars.
+- Per line: prefix (~18 chars) + frame header + 3736 chars of payload.
+- Syllabic encoding: 4 syllables = 3 bytes, one space per group; ~3.0
+  chars per byte (pure CV); ~1245 binary bytes per line; after frame
+  overhead ~1200 bytes of plaintext (open) / ~1175 bytes (keyed).
+- For comparison: base32 (ArkSzept's transport) is 1.6 chars/byte, ~2335
+  binary bytes per line. The syllabic format costs ~50% of capacity -
+  the price of entering public channels where base32 is not an option.
+
+## 8. Open points (to decide before/around stage 1)
+
+1. Keyed-mode marker: `w ArkSylab (haslo):` (recommended) or plain
+   `w ArkSylab:` with color-only distinction?
+2. After a failed attempt: clean line (recommended) or a `[ArkSylab?]`
+   marker, off by default?
+3. Passphrase persistence: confirm session memory as the only variant.
+4. Random adverb in ppowiedz (the `[jak]` slot) as cosmetics: stage 2.
+
+## 9. Display colors (approved 2026-12-22)
+
+- Mode distinction NEVER relies on color alone - the textual marker
+  `w ArkSylab:` / `w ArkSylab (haslo):` stays the mandatory layer
+  (sec. 8.1 still open).
+- Default colors: open `#35c4ff` (bright cyan), keyed `#b48cff`
+  (lavender). Red/green/yellow are avoided - taken by combat UI, HP
+  and gold. One pair to start; a light theme only on request.
+- Storage: two hex values per character (Dargoth: api.storage.character;
+  www and Mudlet: equivalents), one shared format across all clients.
+
+### The /arksylab kolory window design
+
+- Dargoth and www: native `<input type="color">` picker + a hex field
+  (both editing paths), live preview of two example lines (synthetic
+  content, no data from logs), reset to the default pair. `#rrggbb`
+  validation; a malformed value blocks saving.
+- Mudlet: a Geyser panel on the proven pattern from
+  `Isithunzi000/arkadia-mudlet-pasek_czas` (PALETA KOLOROW section):
+  24 swatches (including both defaults), preview of two lines, the
+  target switching between "otwarty" and "haslo", the alpha slider
+  hidden (text is always opaque). Beside it a hex command:
+  `/arksylab kolory otwarty|haslo #rrggbb`.
+- Technical lessons from the bar plugin (to carry over): `setFgColor`
+  on a label is a silent no-op, the text color goes through the
+  `fgColor` property set BEFORE the echo; build widgets lazily (the
+  name registry rejects duplicates); preview text contrast via
+  luminance.

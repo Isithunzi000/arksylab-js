@@ -1,0 +1,71 @@
+# Stage plan - ArkSylab
+
+Status: 2026-12-22. Aligned with the repository split (library-vendor
+model, see ARCHITECTURE). Decisions: DECISIONS.
+
+## Stage 0 - analysis (closed)
+
+Speaking line formats mined from session logs (LINE-FORMATS), game
+help excerpts (GAME-HELP), frame specification (SPEC-FRAME), design
+decisions (DECISIONS), syllable tables of the six dialects
+(SYLLABLE-TABLES, `vectors/dialects.json`).
+
+## Stage 1 - arksylab-js: the core (repo: arksylab-js)
+
+- Package skeleton `packages/arksylab-js` (ES module, node --test +
+  python unittest for tooling, CI).
+- Modules: frame (header, modes, dialects), syllabic encoding (64 CV,
+  4 syllables = 3 bytes, padding), ChaCha20-Poly1305 + scrypt (key from
+  the shared passphrase), line detection and normalization.
+- Cross-language golden test vectors: binary vectors from the JS side
+  that the ports also consume (hash-pinned).
+- Live verification of the GMCP `Char.Info.race` values (fallback:
+  ludzki).
+- Red->green locally; the v1.0.0 tag only after stage 4 closes (not
+  earlier).
+
+## Stage 2 - arkadia-dargoth-arksylab
+
+- Vendor machinery: LIBRARY-PIN.json + scripts/vendor_library.py +
+  guard tests (patterns from the ArkSzept port).
+- Dargoth adapter: speaking triggers, GMCP, per-character storage,
+  /arksylab commands, the color window (native picker + hex + live
+  preview).
+- GitHub Release (no catalog publication - a separate order).
+
+## Stage 3 - www-arkadia_arksylab
+
+- The same pinned JS core + the www adapter; the color window as in
+  Dargoth.
+- The xpi/zip release via AMO/Pages on order.
+
+## Stage 4 - arkadia-mudlet-arksylab
+
+- A Lua 1:1 implementation against the hash-pinned vectors (toolchain
+  from the ArkSzept port: Mudlet 5.0.1, Lua 5.1.5, native-XML
+  package.preload).
+- The color panel on the proven Geyser pattern from
+  `arkadia-mudlet-pasek_czas` (PALETA KOLOROW section) + the hex
+  command.
+- Release via packages.mudlet.org on order.
+
+## Stage 5 - closure
+
+In-game verification on the three clients (including cross-client
+interop), the core v1.0.0 tag, the 1.0.0 client releases.
+
+## Open points (to decide - DECISIONS sec. 8)
+
+1. The `(haslo)` marker in text vs color only (recommendation: text).
+2. An `[ArkSylab?]` marker after a failed decode (recommendation:
+   clean line).
+3. Passphrase = session memory (to be confirmed).
+4. Random adverb in ppowiedz - cosmetics for stage 2/3.
+
+## Risks
+
+- A JS/Lua divergence at byte level - mitigated by vector pinning and
+  guard tests in every client repo.
+- Variance of in-game line formats - mitigated by union-table
+  detection and hard CRC/tag validation; a non-matching line stays
+  untouched.
