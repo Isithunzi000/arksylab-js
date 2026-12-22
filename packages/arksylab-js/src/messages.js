@@ -22,7 +22,7 @@ export const MESSAGES = {
       '  commands: {carriers}\n' +
       '\n' +
       'Plugin commands:\n' +
-      '  /arksylab pass <pass>            set the passphrase (session memory only)\n' +
+      '  /arksylab pass <pass>            set the passphrase for this character\n' +
       '  /arksylab pass reset             clear the passphrase\n' +
       '  /arksylab dialect auto           dialect from the character race (GMCP)\n' +
       '  /arksylab dialect <name>         human|elven|gnomish|dwarven|half-elven|ogrish|halfling|mutant\n' +
@@ -33,7 +33,7 @@ export const MESSAGES = {
       '  /arksylab status                 state\n' +
       '  /arksylab help                   this text',
     'pass.set':
-      'Passphrase set (session memory only).',
+      'Passphrase set for this character.',
     'pass.reset':
       'Passphrase cleared.',
     'status.passSet': 'set',
@@ -79,7 +79,7 @@ export const MESSAGES = {
       '  komendy: {carriers}\n' +
       '\n' +
       'Komendy pluginu:\n' +
-      '  /arksylab haslo <haslo>          ustawia haslo (tylko pamiec sesji)\n' +
+      '  /arksylab haslo <haslo>          ustawia haslo dla tej postaci\n' +
       '  /arksylab haslo reset            czysci haslo\n' +
       '  /arksylab dialekt auto           dialekt z rasy postaci (GMCP)\n' +
       '  /arksylab dialekt <nazwa>        czlowiek|elf|gnom|krasnolud|polelf|ogr|halfling|mutant\n' +
@@ -90,7 +90,7 @@ export const MESSAGES = {
       '  /arksylab status                 stan\n' +
       '  /arksylab pomoc                  ten tekst',
     'pass.set':
-      'Ustawiono haslo (tylko pamiec sesji).',
+      'Ustawiono haslo dla tej postaci.',
     'pass.reset':
       'Wyczyszczono haslo.',
     'status.passSet': 'ustawione',

@@ -88,3 +88,14 @@ test('full help exists in both locales, localized command names, dynamic carrier
   assert.ok(en.includes('colors reset'));
   assert.ok(pl.includes('kolory reset'));
 });
+
+test('passphrase texts describe per-character persistence, not session memory', () => {
+  for (const locale of LOCALES) {
+    const set = translate('pass.set', {}, locale);
+    assert.ok(!/session|sesji/i.test(set));
+    const help = translate('help.full', { carriers: 'x' }, locale);
+    assert.ok(!/session memory|pamiec sesji/i.test(help));
+  }
+  assert.ok(translate('pass.set', {}, 'en').includes('character'));
+  assert.ok(translate('pass.set', {}, 'pl').includes('postaci'));
+});
