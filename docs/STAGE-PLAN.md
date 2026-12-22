@@ -10,19 +10,22 @@ help excerpts (GAME-HELP), frame specification (SPEC-FRAME), design
 decisions (DECISIONS), syllable tables of the six dialects
 (SYLLABLE-TABLES, `vectors/dialects.json`).
 
-## Stage 1 - arksylab-js: the core (repo: arksylab-js)
+## Stage 1 - arksylab-js: the core (repo: arksylab-js) - closed 2026-12-22
 
-- Package skeleton `packages/arksylab-js` (ES module, node --test +
-  python unittest for tooling, CI).
-- Modules: frame (header, modes, dialects), syllabic encoding (64 CV,
-  4 syllables = 3 bytes, padding), ChaCha20-Poly1305 + scrypt (key from
-  the shared passphrase), line detection and normalization.
-- Cross-language golden test vectors: binary vectors from the JS side
-  that the ports also consume (hash-pinned).
-- Live verification of the GMCP `Char.Info.race` values (fallback:
-  ludzki).
-- Red->green locally; the v1.0.0 tag only after stage 4 closes (not
-  earlier).
+- Package skeleton `packages/arksylab-js` (ES module, zero deps,
+  node --test, CI on Node 20/22/24 + commit-message lint).
+- Modules (all RFC-vector verified): crypto (SHA-256, HMAC, scrypt
+  RFC 7914, ChaCha20-Poly1305 RFC 8439), syllables (table loading,
+  6-bit packing), frame (header, open/keyed modes, CRC-8), detect
+  (line pattern, normalization, split-point scan), codec facade
+  (`createCodec`) + the Arkadia and generic profiles.
+- Cross-language golden vectors: `vectors/golden.json` (98 pairs,
+  dialect x mode x boundary lengths, deterministic generator; the
+  file must stay byte-identical with the generator output, CI-enforced).
+- All 8 GMCP race codes verified (GMCP-NOTES); SPEC-FRAME bumped to
+  0.4 with every implementation parameter frozen.
+- Red->green locally throughout; the v1.0.0 tag only after stage 4
+  closes (not earlier).
 
 ## Stage 2 - arkadia-dargoth-arksylab
 
@@ -69,3 +72,4 @@ interop), the core v1.0.0 tag, the 1.0.0 client releases.
 - Variance of in-game line formats - mitigated by union-table
   detection and hard CRC/tag validation; a non-matching line stays
   untouched.
+

@@ -66,3 +66,4 @@ SPEC-FRAME.
 - Red->green: the RED proof is produced locally, never by CI; CI only
   confirms.
 - Commit messages ASCII, short, no slang.
+

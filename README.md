@@ -3,7 +3,7 @@
 **arksylab-js** is the protocol core of ArkSylab  -  steganographic,
 syllable-based speech camouflage for MUD games  -  packaged as a universal
 JavaScript library. It carries the complete wire protocol (6-bit syllabic
-encoding, six racial dialect tables, optional ChaCha20-Poly1305 keyed
+encoding, eight racial dialect tables, optional ChaCha20-Poly1305 keyed
 mode, speaking-line detection and decoding) with zero dependencies, as
 pure ESM for Node.js >= 18 and modern browsers.
 
@@ -20,10 +20,10 @@ communicating clients.
 The content of speaking commands (`szepnij`, `powiedz`, `ppowiedz`,
 `krzyknij`, `pkrzyknij`) is converted into a syllable stream that reads
 like a foreign in-game language (fantasy flavor), and the plugin on the
-receiver's side decodes it back into plain text. Six racial dialects
-(`ludzki`, `elfi`, `gnomi`, `krasnoludzki`, `polelfi`, `ogrzy`)  -  by
-default the dialect is picked automatically from the character race
-(GMCP `Char.Info`). Two modes:
+receiver's side decodes it back into plain text. Eight racial dialects
+(`human`, `elf`, `gnome`, `dwarf`, `halfelf`, `ogre`, `halfling`,
+`mutant`)  -  by default the dialect is picked automatically from the
+character race (GMCP `Char.Info`). Two modes:
 
 - **open** (`as <command> ...`) - fixed public syllable dictionary; the
   content is PLAINTEXT, the format is a disguise, not a cipher;
@@ -33,23 +33,15 @@ default the dialect is picked automatically from the character race
 Telepathy stays exclusively in ArkSzept's domain - ArkSylab does not
 touch it.
 
-## Status
+## Packages
 
-Wave 0 completed (2026-12-22): repository switched to the
-library-vendor model (this repo is the protocol source of truth; one
-repo per client). Next: stage 1 - core package and tests in this repo.
-All design decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
-Work plan: [docs/STAGE-PLAN.md](docs/STAGE-PLAN.md).
+| Package | Contents |
+|---|---|
+| [`arksylab-js`](packages/arksylab-js/README.md) | Protocol core: syllabic encoding, the frame (open/keyed modes), ChaCha20-Poly1305 + scrypt, line detection, the codec facade, host profiles. Usage examples and the dialect table. |
 
-## Repositories
-
-- `Isithunzi000/arksylab-js` (this repo) - protocol core, normative
-  documents, syllable tables, tests;
-- `Isithunzi000/arkadia-dargoth-arksylab` - Dargoth client plugin;
-- `Isithunzi000/www-arkadia_arksylab` - WWW client plugin;
-- `Isithunzi000/arkadia-mudlet-arksylab` - Lua port for Mudlet 5.0.1.
-
-Flow details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+This repository is an npm workspaces monorepo; the syllable tables and
+the golden cross-language vectors live in `vectors/` and are the source
+of truth for every client port.
 
 ## Documents
 
@@ -68,12 +60,6 @@ Flow details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   model, publication chains
 - [docs/STAGE-PLAN.md](docs/STAGE-PLAN.md) - work stages and open points
 
-## Repository rules
+## License
 
-- Zero sensitive data: player names and nicknames from logs never enter
-  the repo (examples in the documents are generic or synthetic).
-- Zero profanity in content and messages.
-- Content is maintained at a "safe to publish" standard; repository
-  visibility is the owner's call.
-- Publication to external services (Dargoth catalog, AMO, Mudlet package
-  service) only on the owner's explicit order.
+MIT (c) Isithunzi000, see [LICENSE](LICENSE).

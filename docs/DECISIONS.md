@@ -21,7 +21,7 @@ dialect names, marker strings) are wire constants and stay unchanged.
 /arksylab haslo <haslo>        sets the passphrase in session memory
 /arksylab haslo reset          clears the passphrase (back to open mode)
 /arksylab dialekt auto         default dialect = character race from GMCP
-/arksylab dialekt elfi|gnomi|krasnoludzki|polelfi|ludzki|ogrzy
+/arksylab dialekt czlowiek|elf|gnom|krasnolud|polelf|ogr|halfling|mutant
 /arksylab kolory               lists current colors
 /arksylab kolory otwarte <kolor>
 /arksylab kolory haslowe <kolor>
@@ -34,8 +34,13 @@ dialect names, marker strings) are wire constants and stay unchanged.
 - The dialect is chosen per character (`api.storage.character`); `auto`
   maps the character race from the GMCP `Char.Info.race` package (sent
   by the MUD automatically at login) through a mapping table. Unknown
-  race = `ludzki` (graceful fallback). Verified value: `gnom` (live session, see GMCP-NOTES.md);
-  other codes are mapped only after in-game verification, never guessed.
+  race = `czlowiek` (graceful fallback). The accepted names after
+  `/arksylab dialekt` are exactly the raw GMCP nominatives (owner
+  decision: the simplest mental model - the player copies what the
+  game reports). All eight codes verified (GMCP-NOTES.md).
+- The universal (non-Arkadia) profile of the library accepts the
+  English nominatives: human, elven, gnomish, dwarven, half-elven,
+  ogrish, halfling, mutant (SYLLABLE-TABLES sec. "Names").
 - Colors: two (open, keyed); names from the client palette, the adapter
   maps them; no per-channel configuration (zero graphics, simple model).
 - Unknown color/dialect name = error message + list of valid ones.
@@ -87,11 +92,14 @@ ash <speaking command> <content>    keyed encoding
   documented salt, parameters to be confirmed at implementation time);
   a random 12-byte nonce per message.
 - Open mode: plaintext bytes + a checksum (CRC8) in the frame.
-- **Racial dialects (6 tables):** `ludzki` (ID 0, default), `elfi` (1),
-  `gnomi` (2), `krasnoludzki` (3), `polelfi` (4), `ogrzy` (5); IDs 6-7
-  reserved. Each table: 64 CV syllables, 2 letters, pure ASCII; shared
-  vowel set (a e i o u y), differentiation through consonants
-  (SPEC-FRAME sec. 1).
+- **Racial dialects (8 tables):** `human` (ID 0, default), `elf` (1),
+  `gnome` (2), `dwarf` (3), `halfelf` (4), `ogre` (5), `halfling` (6),
+  `mutant` (7). Each table: 64 CV syllables, 2 letters, pure ASCII;
+  shared vowel set (a e i o u y), differentiation through consonants
+  (SPEC-FRAME sec. 1). The cryptographic parameters are frozen in
+  SPEC-FRAME 0.4 sec. 2 (CRC-8 poly 0x07 init 0x00; scrypt with the
+  documented salt, N=32768 r=8 p=1; ChaCha20-Poly1305 with the frame
+  header as AAD).
 - The table is FIXED and PUBLIC; the passphrase does NOT permute the
   table. The passphrase feeds only the cipher; the dialect ID travels
   in plaintext in the header (the dialect is not secret - it is the RP
@@ -170,3 +178,4 @@ ash <speaking command> <content>    keyed encoding
   `fgColor` property set BEFORE the echo; build widgets lazily (the
   name registry rejects duplicates); preview text contrast via
   luminance.
+
