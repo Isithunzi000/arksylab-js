@@ -1,0 +1,29 @@
+// profile/generic.js - a host-agnostic profile for any other MUD:
+// English dialect names, configurable carrier commands and markers.
+// Frame constants (tables, frame layout) stay identical - they are the
+// interoperability contract; only the host surface differs.
+
+export function createGenericProfile(overrides = {}) {
+  return Object.freeze({
+    name: 'generic',
+    carrierCommands: Object.freeze(['say', 'whisper', 'yell', "'", '"']),
+    sendPrefixes: Object.freeze({ open: 'as', keyed: 'ash' }),
+    markers: Object.freeze({
+      open: 'in Sylab:',
+      keyed: 'in Sylab (key):',
+    }),
+    raceToDialectKey: Object.freeze({}),
+    fallbackDialectKey: 'human',
+    dialectNames: Object.freeze({
+      human: 'human', elf: 'elven', gnome: 'gnomish', dwarf: 'dwarven',
+      halfelf: 'half-elven', ogre: 'ogrish', halfling: 'halfling',
+      mutant: 'mutant',
+    }),
+    defaultColors: Object.freeze({ open: '#35c4ff', keyed: '#b48cff' }),
+    maxWireChars: 3736,
+    command: '/arksylab',
+    ...overrides,
+  });
+}
+
+export const genericProfile = createGenericProfile();
