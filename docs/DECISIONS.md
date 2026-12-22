@@ -25,7 +25,7 @@ form help and messages display. The vocabulary lives in the library
 (`src/commands.js`), the adapter never hardcodes a name.
 
 ```
-/arksylab pass <pass>          (pl: haslo)  sets the passphrase in session memory
+/arksylab pass <pass>          (pl: haslo)  sets the passphrase for this character
 /arksylab pass reset           (pl: haslo reset)  clears the passphrase
 /arksylab dialect auto         (pl: dialekt)  default dialect = character race from GMCP
 /arksylab dialect human|elven|gnomish|dwarven|half-elven|ogrish|halfling|mutant
@@ -37,8 +37,13 @@ form help and messages display. The vocabulary lives in the library
 /arksylab help                 (pl: pomoc)  full help
 ```
 
-- The passphrase is kept only in session memory (decision: no durable
-  storage).
+- The passphrase is stored PER CHARACTER in durable client storage,
+  just like the dialect and the colors (owner decision 2026-12-22,
+  superseding session memory: nobody should retype it every game
+  session). `pass reset` deletes the stored value. Storage lives in
+  the adapter; the library holds no passphrase state. Consequence:
+  the passphrase sits as plain text in the client's local storage on
+  the player's machine.
 - Colors: the picker is the primary input (owner decision: no RGB
   typing unless the player wants precision); a hex argument sets the
   color directly and is the fallback path. `colors reset` restores
@@ -71,6 +76,12 @@ form help and messages display. The vocabulary lives in the library
   simple model).
 - Unknown color/dialect name = error message + list of valid ones.
 - Unknown `/arksylab ...` command = short help is printed.
+- UI locale is fixed per profile (`profile.locale`): `pl` for the
+  Arkadia profile, `en` for the generic profile and other MUDs (owner
+  decision 2026-12-22: no language-switch command). The international
+  npm package keeps both locales in the catalog; the adapter simply
+  always passes `profile.locale`. The subcommand names of BOTH locales
+  stay accepted regardless.
 - Message catalog: lives in the library (`src/messages.js`), machine-
   stable keys, `{param}` substitution, CLDR plural. Two locales: `en`
   (default) and `pl` (opt-in per call, with `en` fallback for missing
@@ -96,8 +107,14 @@ ash <speaking command> <content>    keyed encoding
   of the speaking commands (also `'` and `"`). Unknown token = refusal
   with a message, nothing is sent to the game.
 - The apostrophe form behaves 1:1: `as 'co tam` sends `'bubabaka ...`.
-- ppowiedz: an optional adverb passes through untouched:
-  `ash "wesolo do elfa czesc` -> `"wesolo bubabaka ...`.
+- Adverb (`[jak]` slot): passed through EXACTLY as typed, never
+  generated or randomized (owner decision 2026-12-22, game help
+  syntax): carriers with the slot (`profile.adverbCarriers` = Arkadia
+  `ppowiedz`, `pkrzyknij`, `"`) may have it; `powiedz`, `krzyknij`,
+  `szepnij`, `'` have no adverb slot. Slot position: BEFORE the
+  recipient - `ash "wesolo do elfa czesc` -> `"wesolo bubabaka ...`.
+  `buildSendLine` takes `adverb` and throws on an adverb for a carrier
+  outside `adverbCarriers`.
 - Recipient/content boundary in commands with a recipient (`szepnij X
   ...`, `powiedz do X ...`): matching against beings known from the
   location (GMCP/room objects), longest matching prefix; no match =
@@ -190,8 +207,6 @@ ash <speaking command> <content>    keyed encoding
    `w ArkSylab:` with color-only distinction?
 2. After a failed attempt: clean line (recommended) or a `[ArkSylab?]`
    marker, off by default?
-3. Passphrase persistence: confirm session memory as the only variant.
-4. Random adverb in ppowiedz (the `[jak]` slot) as cosmetics: stage 2.
 
 ## 9. Display colors (approved 2026-12-22)
 

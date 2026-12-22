@@ -37,6 +37,12 @@ untouched.
 - Send validation helpers: carrier check, passphrase requirement,
   exact byte-limit check; refusals are frozen machine codes from
   `SEND_ERRORS`, the adapter maps a code to a catalog message.
+  `buildSendLine` places a player-typed `adverb` before the recipient,
+  only for carriers listed in `profile.adverbCarriers` (never generated).
+- Host conventions: `profile.locale` (`pl` for Arkadia, `en` otherwise)
+  selects the catalog locale; passphrases are stored by the adapter
+  per character in durable storage, never generated or held in memory
+  by the library.
 
 The normative wire description: [docs/SPEC-FRAME.md](../../docs/SPEC-FRAME.md)
 in the repository root. The golden vectors consumed by the ports:
@@ -93,4 +99,4 @@ table (the id travels in the header), it only tries tables to recover
 
 - Zero sensitive data, zero profanity (enforced by repository tests).
 - Content maintained at a safe-to-publish standard; MIT license.
-- The v1.0.0 tag follows the client stages (STAGE-PLAN in the repo).
+- The v1.0.0 tag follows the client stages.
