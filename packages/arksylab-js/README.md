@@ -105,7 +105,8 @@ enforce sync with `src/dialects-data.js`):
 The tables are fixed and public; the passphrase never permutes them.
 Letter case is irrelevant on the wire; the receiver never guesses the
 table (the id travels in the header), it only tries tables to recover
-6-bit indices, and CRC/tag validation picks the winner.
+6-bit indices, and matching dialectId plus CRC/tag validation pick
+the winner.
 
 ## Rules
 

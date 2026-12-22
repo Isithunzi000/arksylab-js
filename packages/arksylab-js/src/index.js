@@ -56,7 +56,7 @@ export function createCodec({ tables, profile }) {
             continue;
           }
           const frame = decodeFrame(decoded.bytes, { key });
-          if (frame === null) continue;
+          if (frame === null || frame.dialectId !== tab.id) continue;
           return {
             text: new TextDecoder('utf-8', { fatal: false }).decode(frame.content),
             mode: frame.mode,

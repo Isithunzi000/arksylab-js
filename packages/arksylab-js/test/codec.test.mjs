@@ -169,3 +169,40 @@ test('processLine: empty payload lines are ignored', () => {
   const codec = makeCodec();
   assert.deepEqual(codec.processLine('X mowi:', {}), { matched: false });
 });
+
+test('processLine: open frame decoded with a non-default table matching frame dialectId', () => {
+  // Regression: dialect tables 3 and 5 share 63 of 64 syllables. When the
+  // receiver default is 5 and sender used 3, the table-5 decode can pass
+  // header length + CRC-8 with corrupted body bytes unless the table used
+  // is checked against the dialectId carried in the frame header.
+  const codec = makeCodec();
+  const textFor = (k) =>
+    `wiadomosc numer ${k} o tresci ${(k * 7919) % 100000} znakow ${String.fromCharCode(65 + (k % 26))}`;
+  for (const k of [176, 186, 196, 264, 297]) {
+    const text = textFor(k);
+    const { wire } = codec.encodeForSend(text, { mode: 'open', dialectId: 3 });
+    const res = codec.processLine(`Mowisz: ${wire}`, { defaultDialectId: 5 });
+    assert.ok(res.matched, `k=${k} must decode`);
+    assert.equal(res.content, text, `k=${k} must decode exact content`);
+  }
+});
+
+test('processLine: open mode decodes exact content for all 64 sender/default pairs', () => {
+  const codec = makeCodec();
+  let checked = 0;
+  for (let d = 0; d < 8; d++) {
+    for (let r = 0; r < 8; r++) {
+      for (let k = 0; k < 120; k++) {
+        const len = [1, 3, 9, 17, 31, 58, 95, 180][k % 8];
+        const base = `w${d}r${r}k${k}:`;
+        const text = (base.repeat(Math.ceil(len / base.length) + 1)).slice(0, len);
+        const { wire } = codec.encodeForSend(text, { mode: 'open', dialectId: d });
+        const res = codec.processLine(`Mowisz do Zedara: ${wire}`, { defaultDialectId: r });
+        assert.ok(res.matched, `d=${d} r=${r} k=${k} matched`);
+        assert.equal(res.content, text, `d=${d} r=${r} k=${k} content`);
+        checked++;
+      }
+    }
+  }
+  assert.equal(checked, 7680);
+});

@@ -20,7 +20,7 @@ test('package ships its MIT LICENSE file identical to the repository LICENSE', (
 test('package metadata matches the published sibling libraries convention', () => {
   assert.equal(pkg.name, 'arksylab-js');
   assert.equal(pkg.private, undefined);
-  assert.equal(pkg.version, '1.0.1');
+  assert.equal(pkg.version, '1.0.2');
   assert.equal(pkg.author, 'Isithunzi000');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.repository?.type, 'git');

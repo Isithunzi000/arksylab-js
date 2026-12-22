@@ -173,7 +173,12 @@ ash <speaking command> <content>    keyed encoding
   layer).
 - Line detection: a candidate is checked against the union of all
   tables; at decode time, for every split point K=1..8 the tables are
-  tried in order - CRC/tag validation picks the winner.
+  tried in order. A candidate is accepted from table `tab` only when
+  the decoded header's `dialectId` equals `tab.id` AND CRC-8 (open) or
+  the Poly1305 tag (keyed) verifies. The `dialectId` check is normative
+  (SPEC-FRAME sec. 4 step 6): tables 3 and 5 share 63 of 64 syllables,
+  so without it a wrong default table could pass CRC-8 with corrupted
+  plaintext (found in extended testing of 1.0.1, fixed in 1.0.2).
 - No PFS; a leaked passphrase = the whole history. Explained plainly in
   the user-facing documentation.
 - Open mode = plaintext in disguise; a capital-letter warning in the

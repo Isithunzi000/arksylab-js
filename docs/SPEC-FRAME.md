@@ -36,8 +36,8 @@ are FIXED and PUBLIC (stored in the repo as
 - Shared vowel set for all tables: a e i o u y.
 - The tables deliberately share syllables; the union of all tables is
   100 syllables. The receiver never guesses the table - the ID travels
-  in the header - it tries the tables to recover the 6-bit indices and
-  CRC/tag validation picks the winner.
+  in the header - it tries the tables to recover the 6-bit indices, and
+  matching `dialectId` plus CRC/tag validation pick the winner.
 - Content control: a scan of every 2- and 3-syllable product of each
   table against unwanted words is clean in every table (enforced by a
   repository test). The CV structure makes consonant clusters
@@ -97,14 +97,22 @@ body        : depends on the mode (below)
    of the payload, the remainder is a candidate when every token is a
    wire word (2-8 even letters, all 2-letter units in the union,
    full 8-letter words except possibly the final one).
-5. For each candidate in scan order, for each table (the receiver's
-   default dialect first, then the rest by ID): syllables -> 6-bit
-   indices -> frame bytes. Exact-fit rule: the decoded byte count
-   must equal 3 (header) + the header's body length; anything else
-   rejects the candidate without further work.
-6. Validation: open mode - CRC-8 matches. Keyed mode - decryption +
-   tag matches (with a passphrase set; without one the attempt ends
-   in rejection).
+5. For each candidate in scan order, for each table `tab` (the
+   receiver's default dialect first, then the rest by ID):
+   syllables -> 6-bit indices -> frame bytes. Exact-fit rule: the
+   decoded byte count must equal 3 (header) + the header's body
+   length; anything else rejects the candidate without further work.
+   A table whose conversion or frame parse fails moves to the next
+   table (never aborts the whole scan).
+6. Validation, in this order: (a) table-identity check - the
+   header's `dialectId` MUST equal `tab.id` of the table `tab` that
+   produced these bytes; a mismatch rejects this table and moves to
+   the next table. Reason: neighbouring tables can share almost all
+   syllables (tables 3 and 5 share 63 of 64), so a wrong table can
+   still yield parseable bytes whose corrupted body occasionally
+   passes CRC-8. Then (b) open mode - CRC-8 matches; keyed mode -
+   decryption + tag matches (with a passphrase set; without one the
+   attempt ends in rejection).
 7. Success = display replacement per DECISIONS sec. 4. Failure = next
    table or next split point; when exhausted = the line stays
    untouched.
