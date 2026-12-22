@@ -24,6 +24,8 @@ export function createGenericProfile(overrides = {}) {
     // How `dialect auto` learns the character race; a MUD without a
     // gmcp char info reply overrides this (game command, gag, none).
     charInfoSource: Object.freeze({ type: 'gmcp', request: 'char.info' }),
+    locale: 'en',
+    adverbCarriers: Object.freeze(['psay', 'pshout', '"']),
     command: '/arksylab',
     ...overrides,
   });

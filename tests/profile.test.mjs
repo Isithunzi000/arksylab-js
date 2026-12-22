@@ -50,3 +50,10 @@ test('auto dialect fallback message exists in both locales', () => {
   const pl = translate('dialect.fallback', { dialect: 'czlowiek' }, 'pl');
   assert.ok(pl.includes('czlowiek'));
 });
+
+test('profile locale is fixed per host; adverb carriers are declared', () => {
+  assert.equal(arkadiaProfile.locale, 'pl');
+  assert.equal(genericProfile.locale, 'en');
+  assert.deepEqual([...arkadiaProfile.adverbCarriers], ['ppowiedz', 'pkrzyknij', '"']);
+  assert.deepEqual([...genericProfile.adverbCarriers], ['psay', 'pshout', '"']);
+});

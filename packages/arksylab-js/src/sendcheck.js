@@ -41,11 +41,19 @@ export function checkSend({ profile, carrier, text, mode, hasPassphrase }) {
   return { ok: true };
 }
 
-// -> the exact game command line to send
-export function buildSendLine({ profile, mode, carrier, recipient = null, wire }) {
+// -> the exact game command line to send. The adverb is only what the
+// player typed (never generated); carriers with an adverb slot are
+// declared by the profile (`adverbCarriers`).
+export function buildSendLine({ profile, mode, carrier, adverb = null, recipient = null, wire }) {
   const prefix = profile.sendPrefixes[mode];
   if (prefix === undefined) throw new Error(`unknown mode: ${mode}`);
+  if (adverb !== null && adverb !== undefined && adverb !== '') {
+    const supports = (profile.adverbCarriers ?? []).some(
+      (c) => c.toLowerCase() === String(carrier).toLowerCase());
+    if (!supports) throw new Error(`adverb not allowed for carrier: ${carrier}`);
+  }
   const parts = [prefix, carrier];
+  if (adverb) parts.push(adverb);
   if (recipient) parts.push(recipient);
   parts.push(wire);
   return parts.join(' ');

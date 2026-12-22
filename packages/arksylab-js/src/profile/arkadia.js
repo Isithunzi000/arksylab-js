@@ -47,6 +47,10 @@ export const arkadiaProfile = Object.freeze({
   // and read the race from the char.info reply (verified online that
   // the game command `stan` does NOT resend char.info).
   charInfoSource: Object.freeze({ type: 'gmcp', request: 'char.info' }),
+  // UI locale of the profile (international package, per-host language)
+  // and the carriers that accept an optional `[jak]` adverb slot.
+  locale: 'pl',
+  adverbCarriers: Object.freeze(['ppowiedz', 'pkrzyknij', '"']),
 
   // the plugin command namespace
   command: '/arksylab',

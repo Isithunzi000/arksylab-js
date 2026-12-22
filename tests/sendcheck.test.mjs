@@ -57,10 +57,26 @@ test('buildSendLine assembles the full game command', () => {
   assert.equal(
     buildSendLine({ profile: arkadiaProfile, mode: 'keyed', carrier: 'szepnij', recipient: 'alabaster', wire: 'bubabaka' }),
     'ash szepnij alabaster bubabaka');
-  // ppowiedz adverb passes through as part of the carrier tail
+});
+
+test('buildSendLine passes a typed adverb before the recipient', () => {
   assert.equal(
-    buildSendLine({ profile: arkadiaProfile, mode: 'open', carrier: '"', recipient: 'wesolo', wire: 'bubabaka' }),
-    'as " wesolo bubabaka');
+    buildSendLine({ profile: arkadiaProfile, mode: 'open', carrier: 'ppowiedz', adverb: 'wesolo', recipient: 'do alabaster', wire: 'bubabaka' }),
+    'as ppowiedz wesolo do alabaster bubabaka');
+  assert.equal(
+    buildSendLine({ profile: arkadiaProfile, mode: 'keyed', carrier: '"', adverb: 'cicho', wire: 'bubabaka' }),
+    'ash " cicho bubabaka');
+  assert.equal(
+    buildSendLine({ profile: arkadiaProfile, mode: 'open', carrier: 'pkrzyknij', adverb: 'glosno', recipient: null, wire: 'bubabaka' }),
+    'as pkrzyknij glosno bubabaka');
+});
+
+test('buildSendLine rejects an adverb for carriers without an adverb slot', () => {
+  for (const carrier of ['powiedz', 'szepnij', 'krzyknij', "'", 'POWIEDZ']) {
+    assert.throws(() => buildSendLine({
+      profile: arkadiaProfile, mode: 'open', carrier, adverb: 'wesolo', wire: 'x',
+    }), /adverb/);
+  }
 });
 
 test('buildSendLine refuses an unknown mode', () => {
