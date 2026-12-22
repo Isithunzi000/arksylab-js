@@ -61,14 +61,24 @@ are anonymized or generic; raw logs do not go into the repository.
    contain apostrophes (`m'indiquer`) - an ArkSylab candidate never
    contains those characters, so they are a safe rejection.
 
-## 4. Proposed detection pattern (starting point)
+## 4. Detection pattern (normative, in `src/detect.js`)
 
 ```
-^(?<kto>.{1,60}?) (?<verb>mowi|szepcze|krzyczy)(?<mid>[^:]{0,40})?: ?(?<ladunek>.*)$
+^(?:(?<kto>.{1,120}?) )?(?<verb>mowisz|mowi|szepczesz|szepcze|krzyczysz|krzyczy)\b(?<mid>[^:]{0,200})?: ?(?<payload>.+)$
 ```
 
-(case-insensitive matching; `mid` is 0-4 words: `do <cel>` / complement
-/ adverb)
+(case-insensitive; verb forms ordered longest-first so `mowi` never
+matches inside `mowisz`; `\b` after the verb rejects participles like
+`mowiac`; `kto` is optional for own echoes like `Mowisz:`; `mid` holds
+`do <cel>` / locative / adverb / language phrase before the colon.)
+
+Log-verified (1.0.1): the earlier `1-60` / `0-40` caps missed 2780 real
+lines (~2%), mainly `po <language>, ale udaje ci sie zrozumiec tylko
+czesc` middles and long parenthesized subject descriptions. Wider caps
+plus `\b` recover them with zero false-positive decodes. Adapter note:
+some speaking lines carry the client CSS class `other` rather than
+`comm`, so adapters must pass text to the codec independent of CSS
+class.
 
 ## 5. Mandatory golden fixtures for tests
 

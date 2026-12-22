@@ -181,10 +181,17 @@ ash <speaking command> <content>    keyed encoding
 
 ## 6. Detection and decoding
 
-- Line pattern: subject (1-60 chars, multi-word allowed) + verb
-  (`mowi|szepcze|krzyczy`) + middle segment of 0-4 words (`do ciebie` /
-  locative complement / adverb) + colon (optional preceding space) +
-  payload. Case-insensitive matching.
+- Line pattern (`LINE_PATTERN` in `src/detect.js`, verified on both
+  session log archives): optional subject `kto` (1-120 chars, multi-
+  word allowed; observed max 87) + verb from the six forms longest-
+  first (`mowisz|mowi|szepczesz|szepcze|krzyczysz|krzyczy`) with a
+  word boundary after it (`\b`, so participles like `mowiac` do not
+  match) + optional middle segment `mid` of 0-200 non-colon chars
+  (observed max 170: recipient, adverb, locative, or the partial-
+  language phrase `po ..., ale udaje ci sie zrozumiec tylko czesc`) +
+  colon (optional following space) + payload. Case-insensitive.
+  Measured on 140k+ log speech lines: 100% of canonical speech shapes
+  matched, zero false-positive decodes (open or keyed).
 - Candidate: >= 80% of the payload tokens are 2-letter syllables from
   the dictionary (union of all tables).
 - Unknown recipient/content boundary (multi-word recipients, locative

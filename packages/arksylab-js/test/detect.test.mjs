@@ -6,7 +6,10 @@ import { dirname, join } from 'node:path';
 import {
   normalizePayload, matchSpeakingLine, candidateScore, extractFrameCandidates,
 } from '../src/detect.js';
-import { loadDialects } from '../src/syllables.js';
+import { loadDialects, loadDefaultDialects } from '../src/syllables.js';
+import { createCodec } from '../src/index.js';
+import { arkadiaProfile } from '../src/profile/arkadia.js';
+import { deriveKey } from '../src/crypto.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const raw = JSON.parse(readFileSync(join(here, '..', '..', '..', 'vectors', 'dialects.json'), 'utf8'));
@@ -101,4 +104,46 @@ test('extractFrameCandidates: pure payload, no prefix', () => {
 test('extractFrameCandidates: nothing to find', () => {
   assert.equal(extractFrameCandidates('Nie tu!', tables).length, 0);
   assert.equal(extractFrameCandidates('', tables).length, 0);
+});
+
+test('long subject descriptions (61-120 chars, e.g. parenthetical traits) are matched and decoded', () => {
+  const subject = 'Stojacy wysoki czlowiek ' + '(w bardzo szerokim kapeluszu) '.repeat(2).trim();
+  assert.ok(subject.length > 60 && subject.length <= 120);
+  const codec = createCodec({ tables: loadDefaultDialects(), profile: arkadiaProfile });
+  const key = deriveKey('long-subject-pass');
+  const { wire } = codec.encodeForSend('Dziala odbior sylab.', { mode: 'keyed', dialectId: 1, key });
+  const res = codec.processLine(`${subject} mowi: ${wire}`, { key });
+  assert.equal(res.matched, true);
+  assert.equal(res.content, 'Dziala odbior sylab.');
+});
+
+test('long middle segments (41-200 chars: language comprehension and long recipients) are matched and decoded', () => {
+  const codec = createCodec({ tables: loadDefaultDialects(), profile: arkadiaProfile });
+  const { wire } = codec.encodeForSend('Wiadomosc w jezyku.', { mode: 'open', dialectId: 0 });
+  const langMid = ' po tileansku, ale udaje ci sie zrozumiec tylko czesc';
+  assert.ok(langMid.length > 40 && langMid.length <= 200);
+  const r1 = codec.processLine(`Ktos mowi${langMid}: ${wire}`);
+  assert.equal(r1.matched, true);
+  assert.equal(r1.content, 'Wiadomosc w jezyku.');
+
+  const longRecipientMid = ' do Alabaster w towarzystwie bardzo dlugiej liczby towarzyszy';
+  assert.ok(longRecipientMid.length > 40 && longRecipientMid.length <= 200);
+  const m = matchSpeakingLine(`Mowisz${longRecipientMid}: ${wire}`);
+  assert.ok(m !== null);
+  const r2 = codec.processLine(`Mowisz${longRecipientMid}: ${wire}`);
+  assert.equal(r2.matched, true);
+  assert.equal(r2.content, 'Wiadomosc w jezyku.');
+});
+
+test('verb requires a word boundary after it (mowiac is not mowi)', () => {
+  assert.equal(matchSpeakingLine('Ktos mowiac: ab ab ab ab'), null);
+  assert.ok(matchSpeakingLine('Mowisz: czesc') !== null);
+  assert.ok(matchSpeakingLine('Mowisz: ab ab ab ab') !== null);
+});
+
+test('subject and middle caps bound the pattern at 120 and 200 chars', () => {
+  const longKto = 'A'.repeat(125);
+  assert.equal(matchSpeakingLine(`${longKto} mowi: ab ab ab`), null);
+  const longMid = ' x'.repeat(105);
+  assert.equal(matchSpeakingLine(`Mowi${longMid}: ab ab ab`), null);
 });

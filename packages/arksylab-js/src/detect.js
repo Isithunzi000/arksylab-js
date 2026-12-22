@@ -6,7 +6,7 @@
 // with no subject. Space before the colon appears in both variants;
 // the payload must be non-empty.
 export const LINE_PATTERN =
-  /^(?:(?<kto>.{1,60}?) )?(?<verb>mowisz|mowi|szepczesz|szepcze|krzyczysz|krzyczy)(?<mid>[^:]{0,40})?: ?(?<payload>.+)$/i;
+  /^(?:(?<kto>.{1,120}?) )?(?<verb>mowisz|mowi|szepczesz|szepcze|krzyczysz|krzyczy)\b(?<mid>[^:]{0,200})?: ?(?<payload>.+)$/i;
 
 // autocorrect may capitalize the first letter and append a dot; both
 // option states normalize to the same string (idempotent)
