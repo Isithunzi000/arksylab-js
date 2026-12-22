@@ -136,8 +136,8 @@ ash <speaking command> <content>    keyed encoding
   content:
   - open mode: `X mowi: w ArkSylab: <content>`
   - keyed mode: `X mowi: w ArkSylab (haslo): <content>`
-  English markers (generic profile): `in Sylab: <content>` and
-  `in Sylab (pass): <content>` - the `(haslo)`/`(pass)` marker ALWAYS
+  English markers (generic profile): `in ArkSylab: <content>` and
+  `in ArkSylab (pass): <content>` - the `(haslo)`/`(pass)` marker ALWAYS
   stays in text alongside the mode color (owner decision 2026-12-22:
   never color-only; only the receiver who decoded the message sees
   the marker at all, because a failed decode leaves the line
