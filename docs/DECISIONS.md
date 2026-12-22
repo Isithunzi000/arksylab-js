@@ -143,8 +143,9 @@ ash <speaking command> <content>    keyed encoding
   The plugin never changes the number of game lines.
 - A failed decode attempt (foreign passphrase, no passphrase set,
   corrupted stream): the line passes through untouched ("if it cannot
-  decode it, it does not"). An optional subtle `[ArkSylab?]` marker under
-  a switch - off by default (open point, sec. 8).
+  decode it, it does not") - owner decision 2026-12-22: never any
+  `[ArkSylab?]` marker, never any hint, no switch for one. A clean line
+  stays a clean line.
 
 ## 5. Cryptographic model and dialects
 
@@ -201,12 +202,10 @@ ash <speaking command> <content>    keyed encoding
   binary bytes per line. The syllabic format costs ~50% of capacity -
   the price of entering public channels where base32 is not an option.
 
-## 8. Open points (to decide before/around stage 1)
+## 8. Open points
 
 1. Keyed-mode marker: `w ArkSylab (haslo):` (recommended) or plain
    `w ArkSylab:` with color-only distinction?
-2. After a failed attempt: clean line (recommended) or a `[ArkSylab?]`
-   marker, off by default?
 
 ## 9. Display colors (approved 2026-12-22)
 
