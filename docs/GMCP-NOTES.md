@@ -24,7 +24,14 @@ Enabled via `IAC DO 201`; the server answers `IAC WILL 201` and pushes:
 - `Char.Info` - **sent automatically right after login** (no extra
   package request needed). Observed fields:
   `{"race":"gnom","new_player":true,"name":"...","object_num":N,
-  "id":N,"gender":"male"}`
+  "id":N,"gender":"male"}`.
+- `Char.Info` - **also served on request** (verified 2026-12-22, second
+  session): sending `IAC SB GMCP char.info IAC SE` (request name works
+  both lowercase and CamelCase) returns a fresh `char.info` package.
+  The game commands `stan` and `odswiez` do NOT resend it. This request
+  is the `dialect auto` data source for the Arkadia profile.
+- On the wire the package name is lowercase (`char.info`, `room.info`),
+  case-insensitive on request.
 - `Char.State` - hp, mana, fatigue, intox, encumbrance, ...
 - `Char.Options.Info` / `Char.Options` - character options; notably
   includes **`autocorrect`** (0/1) and `echo` (0/1) - the plugin can

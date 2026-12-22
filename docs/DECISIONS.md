@@ -46,12 +46,23 @@ form help and messages display. The vocabulary lives in the library
   action (`list` | `picker` | `set` | `reset` | error code); opening
   a picker is the adapter's job.
 - The dialect is chosen per character (`api.storage.character`); `auto`
-  maps the character race from the GMCP `Char.Info.race` package (sent
-  by the MUD automatically at login) through a mapping table. Unknown
-  race = `czlowiek` (graceful fallback). The accepted names after
-  `/arksylab dialekt` are exactly the raw GMCP nominatives (owner
-  decision: the simplest mental model - the player copies what the
-  game reports). All eight codes verified (GMCP-NOTES.md).
+  maps the character race from the GMCP `Char.Info.race` package through
+  a mapping table. Unknown race = `czlowiek` (graceful fallback). The
+  accepted names after `/arksylab dialect` are exactly the raw GMCP
+  nominatives (owner decision: the simplest mental model - the player
+  copies what the game reports). All eight codes verified (GMCP-NOTES.md).
+  Auto dialect is LAZY (owner decision 2026-12-22): the adapter sends
+  the profile's `charInfoSource` request when auto needs the race, it
+  does not depend on the login burst alone. Verified online: the Arkadia
+  game command `stan` does NOT resend char.info, but a GMCP request
+  (`IAC SB GMCP char.info IAC SE`) DOES get a char.info reply - that is
+  the Arkadia source. If the request goes unanswered (timeout) or the
+  race is unknown, auto falls back to `human`/`czlowiek` with a
+  `dialect.fallback` message; a manually set dialect always wins over
+  auto. Other profiles define their own `charInfoSource`: `{type:
+  'gmcp', request}` (default), `{type: 'command', command, gag?}` for a
+  game command the adapter may gag, or `{type: 'none'}` when auto is
+  unavailable.
 - The universal (non-Arkadia) profile of the library accepts the
   English nominatives: human, elven, gnomish, dwarven, half-elven,
   ogrish, halfling, mutant (SYLLABLE-TABLES sec. "Names").

@@ -33,6 +33,11 @@ decisions (DECISIONS), syllable tables of the six dialects
   opens the native picker, hex = direct set, `colors reset` restores
   defaults). Generic profile: English carrier set (whisper/say/psay/
   shout/pshout); help lists the active profile's carriers dynamically.
+- `dialect auto` data source per profile (`charInfoSource`): a GMCP
+  request by default (`buildGmcpRequest`; verified online that Arkadia
+  answers `char.info` on request while `stan`/`odswiez` do not resend
+  it), overridable per MUD (game command + gag, or none); unanswered =
+  fallback to human with a `dialect.fallback` message.
 - Red->green locally throughout; the v1.0.0 tag only after stage 4
   closes (not earlier).
 
