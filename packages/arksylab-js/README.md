@@ -1,0 +1,83 @@
+# arksylab-js
+
+ArkSylab protocol core: syllabic steganographic speech encoding for MUD
+clients. Pure ESM, zero dependencies, Node.js >= 18 and modern
+browsers. Host-agnostic: the wire protocol is fixed, the host surface
+(speaking commands, line shapes, marker strings) comes from a profile.
+
+## What it does
+
+Text meant for a speaking command is packed into a binary frame
+(versioned header, dialect id, open or keyed mode), the frame is
+encoded as a stream of 2-letter CV syllables from a racial dialect
+table (64 syllables, 6 bits each, 4 syllables = 3 bytes), and the
+stream travels inside the game line looking like a foreign language.
+The receiver recognizes the speaking-line shape, scores the payload
+against the union of all dialect tables, scans the possible split
+points (a recipient phrase or an adverb may precede the frame), and
+validates the frame hard (CRC-8 in open mode, ChaCha20-Poly1305 in
+keyed mode). Anything that does not validate leaves the line
+untouched.
+
+- Open mode: plaintext content + CRC-8. The disguise is the format,
+  not a cipher - anyone with the table reads it.
+- Keyed mode: ChaCha20-Poly1305 (RFC 8439), key = scrypt(passphrase,
+  fixed salt, N=32768 r=8 p=1), random 12-byte nonce per message, the
+  3-byte frame header as additional authenticated data.
+
+The normative wire description: [docs/SPEC-FRAME.md](../../docs/SPEC-FRAME.md)
+in the repository root. The golden vectors consumed by the ports:
+[vectors/golden.json](../../vectors/golden.json).
+
+## API
+
+```js
+import { createCodec, loadDialects, arkadiaProfile } from 'arksylab-js';
+import dialectsJson from 'arksylab-js/vectors' assert { type: 'json' }; // or read the file
+
+const tables = loadDialects(dialectsJson);
+const codec = createCodec({ tables, profile: arkadiaProfile });
+
+// sending
+const { wire } = codec.encodeForSend('czesc', { mode: 'open', dialectId: 0 });
+// -> the syllable stream to place after the carrier command
+
+// receiving
+const res = codec.processLine('Woznica mowi do ciebie: <wire>', { key });
+// -> { matched: true, line: 'Woznica mowi do ciebie: w ArkSylab: czesc', ... }
+// or { matched: false } - the line stays untouched
+```
+
+Lower-level modules are exported for adapters that need pieces:
+`crypto.js` (sha256, hmac, scrypt, chacha20-poly1305), `frame.js`
+(encodeFrame/decodeFrame, crc8, limits), `syllables.js` (table
+loading, byte packing), `detect.js` (line pattern, normalization,
+candidate scan). Profiles: `arkadiaProfile` (Polish, the Arkadia
+deployment) and `genericProfile` / `createGenericProfile` (English
+defaults, overridable) for any other MUD.
+
+## Dialects
+
+Eight tables of 64 CV syllables (`vectors/dialects.json`):
+
+| ID | key      | Arkadia race (GMCP) |
+|----|----------|---------------------|
+| 0  | human    | czlowiek            |
+| 1  | elf      | elf                 |
+| 2  | gnome    | gnom                |
+| 3  | dwarf    | krasnolud           |
+| 4  | halfelf  | polelf              |
+| 5  | ogre     | ogr                 |
+| 6  | halfling | halfling            |
+| 7  | mutant   | mutant              |
+
+The tables are fixed and public; the passphrase never permutes them.
+Letter case is irrelevant on the wire; the receiver never guesses the
+table (the id travels in the header), it only tries tables to recover
+6-bit indices, and CRC/tag validation picks the winner.
+
+## Rules
+
+- Zero sensitive data, zero profanity (enforced by repository tests).
+- Content maintained at a safe-to-publish standard; MIT license.
+- The v1.0.0 tag follows the client stages (STAGE-PLAN in the repo).
