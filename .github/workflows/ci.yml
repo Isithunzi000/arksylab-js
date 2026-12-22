@@ -1,7 +1,12 @@
 name: ci
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,6 +22,9 @@ jobs:
       - name: golden vectors are in sync with the generator
         if: hashFiles('scripts/generate_vectors.mjs') != ''
         run: node scripts/generate_vectors.mjs && git diff --exit-code vectors/golden.json
+      - name: bundled dialect tables are in sync with the generator
+        if: hashFiles('scripts/build_dialects_data.mjs') != ''
+        run: node scripts/build_dialects_data.mjs && git diff --exit-code packages/arksylab-js/src/dialects-data.js
   commit-msg:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
