@@ -210,9 +210,10 @@ ash <speaking command> <content>    keyed encoding
 
 ## 8. Open points
 
-All design points closed. Remaining items are implementation stages in
-the client repositories (adapters) and the end-of-project tag `v1.0.0`
-for the library after stage 4.
+All design points closed. Version `1.0.0` marks the library as a stable,
+independent engine (owner decision 2026-12-22: this repository is its own
+repo and engine, NOT coupled to the client adapter stages). Client adapter
+stages live in their own repositories.
 
 ## 9. Display colors (approved 2026-12-22)
 

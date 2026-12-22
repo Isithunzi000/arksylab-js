@@ -111,4 +111,4 @@ table (the id travels in the header), it only tries tables to recover
 
 - Zero sensitive data, zero profanity (enforced by repository tests).
 - Content maintained at a safe-to-publish standard; MIT license.
-- The v1.0.0 tag follows the client stages.
+- Version 1.0.0 marks this engine as stable and independent of any client adapter stages.
