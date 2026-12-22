@@ -8,9 +8,13 @@ session; no personal data recorded - protocol facts only.
 
 - Endpoint: `arkadia.rpg.pl` port 23. Port 4000 does not serve the game.
 - The server speaks first: a banner, then asks for the login name.
-- Immediately after the login name the server starts **MCCP2** (telnet
-  option 86): everything after `IAC SB 86 IAC SE` is a zlib stream. Any
-  raw probe or custom client must decompress to see prompts and GMCP.
+- The server offers MCCP2 compression (telnet `WILL 86`, option 86):
+  when compression is active, everything after `IAC SB 86 IAC SE` is a
+  zlib stream and must be inflated (with `IAC IAC` unescaping in the
+  compressed byte stream). Verified live 2026-12-22: replying to
+  `IAC WILL 86` with `IAC DONT 86` (and `WONT 86` to `DO 86`) keeps the
+  entire session uncompressed - prompts, lines and GMCP arrive as
+  plain text, so decompression is required only if MCCP2 was accepted.
 - Password prompt shape: `Witaj, <Name>. Podaj swe haslo: `.
 - Session restore: reconnecting within ~10 minutes reattaches to the
   in-game character automatically.
@@ -19,14 +23,22 @@ session; no personal data recorded - protocol facts only.
 
 ## GMCP modules observed (one live session)
 
-Enabled via `IAC DO 201`; the server answers `IAC WILL 201` and pushes:
+Enabled via `IAC DO 201` (or client `IAC WILL 201`); the server answers
+`IAC WILL 201` / `IAC DO 201` and pushes:
+
+Wire framing of a GMCP request (used by library `buildGmcpRequest`):
+bytes `IAC SB 201 <package> IAC SE` - for example `IAC SB 201 char.info IAC SE`.
+Telnet option 201 IS GMCP; there is **no literal "GMCP" text token** on
+the wire (the package name starts immediately after byte 201). A plain
+request has no JSON body. Packages on the wire are lowercase; match
+them case-insensitively when handling events.
 
 - `Char.Info` - **sent automatically right after login** (no extra
   package request needed). Observed fields:
   `{"race":"gnom","new_player":true,"name":"...","object_num":N,
   "id":N,"gender":"male"}`.
 - `Char.Info` - **also served on request** (verified 2026-12-22, second
-  session): sending `IAC SB GMCP char.info IAC SE` (request name works
+  session): sending `IAC SB 201 char.info IAC SE` (request name works
   both lowercase and CamelCase) returns a fresh `char.info` package.
   The game commands `stan` and `odswiez` do NOT resend it. This request
   is the `dialect auto` data source for the Arkadia profile.
@@ -39,7 +51,15 @@ Enabled via `IAC DO 201`; the server answers `IAC WILL 201` and pushes:
   guessing.
 - `Char.Colors` - the character's color configuration (talk, whisper,
   shout, enemy, team, ...).
-- `Room.Time`, `Room.Info` - map coords, domain, exits.
+- `Room.Time`, `Room.Info` - on the wire `room.time` / `room.info`.
+  Live `room.info` shape (verified 2026-12-22, pushed on room change
+  and on GMCP request): `{"map":{"x":64,"y":40,"name":"Oxenfurt","domain":"Ishtar","id":53},"exits":["dol"]}`
+  - map coordinates are nested in `map.x` / `map.y` (with `map.name`,
+  `map.domain`, `map.id`) and `exits` is an array of Polish exit command
+  strings. Exit commands must match the game keywords exactly: from
+  the Oxenfurt login corridor `(64,40)` the downward exit is `dol` (to
+  `(64,42)`), and the return exit up is `gora` (`gore` is NOT a valid
+  command - server answers `Slucham?`).
 
 ## Race values (the missing piece for dialect auto-pick)
 
@@ -71,7 +91,7 @@ Enabled via `IAC DO 201`; the server answers `IAC WILL 201` and pushes:
 
 - Wire package name is lowercase (`char.options`); match GMCP package
   names case-insensitively (clients may surface `Char.Options`).
-- Sending a GMCP request for `char.options` (`IAC SB GMCP char.options
+- Sending a GMCP request for `char.options` (`IAC SB 201 char.options
   IAC SE`) makes the server send a fresh, full options object (includes
   `screen_width` and `autocorrect`). A bare game command `opcje szerokosc`
   without a value prints text (`SZEROKOSC ekranu: ...`) and does NOT push

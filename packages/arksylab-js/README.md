@@ -39,6 +39,12 @@ untouched.
   `SEND_ERRORS`, the adapter maps a code to a catalog message.
   `buildSendLine` places a player-typed `adverb` before the recipient,
   only for carriers listed in `profile.adverbCarriers` (never generated).
+  `buildSendLine` returns a line starting with `as ` (open) or `ash `
+  (keyed): those are a local plugin alias prefix, NOT game commands.
+  The adapter must strip the leading `as `/`ash ` prefix before sending
+  the game command to the MUD (sending a raw `as powiedz ...` to Arkadia
+  gets `Slucham?`). On Arkadia `szepnij` expects its target in the
+  dative case (`szepnij <komu> <co>`).
 - Screen width control (`profile.widthControl`): servers with word
   wrapping (Arkadia `szerokosc`) split long syllable streams across
   several lines. For profiles with a non-null `widthControl` (Arkadia
@@ -96,6 +102,32 @@ const res = codec.processLine(`Woznica mowi do ciebie: ${wire}`, { key });
 ```
 
 Custom or externally loaded tables still work through `loadDialects(raw)`.
+
+Send-side validation and alias expansion (what an adapter does with `as`/`ash`):
+
+```js
+import { checkSend, buildSendLine } from 'arksylab-js';
+
+const check = checkSend({
+  profile: arkadiaProfile, carrier: 'powiedz', text: 'czesc',
+  mode: 'open', hasPassphrase: true,
+});
+if (check.ok) {
+  const aliasLine = buildSendLine({
+    profile: arkadiaProfile, mode: 'open', carrier: 'powiedz', wire,
+  });
+  // aliasLine is 'as powiedz <wire>' - strip the local plugin alias prefix
+  // 'as ' (or 'ash ') and send only the game command to the MUD:
+  const gameCommand = aliasLine.startsWith('ash ')
+    ? aliasLine.slice(4)
+    : aliasLine.slice(3);
+  // adapter.sendToGame(gameCommand); e.g. szepnij target must be dative
+}
+```
+
+`processLine` expects plain text with ANSI sequences already removed
+(by the adapter); line breaks (`\r` and `\n`) are stripped internally
+since version 1.1.1.
 
 Screen width controller (pure state machine, adapter executes effects):
 
@@ -155,4 +187,4 @@ the winner.
 
 - Zero sensitive data, zero profanity (enforced by repository tests).
 - Content maintained at a safe-to-publish standard; MIT license.
-- Version 1.0.0 marks this engine as stable and independent of any client adapter stages.
+- Current package version: 1.1.1. Version 1.0.0 established this engine as stable and independent of client adapter stages.

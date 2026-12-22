@@ -1,7 +1,8 @@
 # ArkSylab design decisions (normative)
 
-Status: 2026-12-22. This document supersedes chat agreements; all
-decisions are closed unless marked otherwise. Translated to English in
+Status: 2026-12-22. Current package version: 1.1.1. This document
+supersedes chat agreements; all decisions are closed unless marked
+otherwise. Translated to English in
 the wave 0.5 language pass; the Polish game-domain literals (commands,
 dialect names, marker strings) are wire constants and stay unchanged.
 
@@ -61,7 +62,10 @@ form help and messages display. The vocabulary lives in the library
   the profile's `charInfoSource` request when auto needs the race, it
   does not depend on the login burst alone. Verified online: the Arkadia
   game command `stan` does NOT resend char.info, but a GMCP request
-  (`IAC SB GMCP char.info IAC SE`) DOES get a char.info reply - that is
+  (`IAC SB 201 char.info IAC SE` - telnet option 201 followed directly
+  by the package name, with no literal "GMCP" text token on the wire;
+  exact bytes come from `buildGmcpRequest`) DOES get a char.info reply -
+  that is
   the Arkadia source. If the request goes unanswered (timeout) or the
   race is unknown, auto falls back to `human`/`czlowiek` with a
   `dialect.fallback` message; a manually set dialect always wins over
@@ -72,6 +76,12 @@ form help and messages display. The vocabulary lives in the library
 - The universal (non-Arkadia) profile of the library accepts the
   English nominatives: human, elven, gnomish, dwarven, half-elven,
   ogrish, halfling, mutant (SYLLABLE-TABLES sec. "Names").
+- On the Arkadia profile the dialect argument is a raw GMCP nominative
+  (`/arksylab dialekt <mianownik GMCP>`): `czlowiek`, `elf`, `polelf`,
+  `ogr`, `gnom`, `krasnolud`, `halfling`, `mutant` (owner decision;
+  SYLLABLE-TABLES sec. "Names"). The `human|elven|gnomish|...` spelling
+  in the block above is the canonical form for the universal English
+  profile; subcommand names `dialekt` and `dialect` are both accepted.
 - Colors: exactly two per character (open, keyed), each a #rrggbb hex
   stored per character; no per-channel configuration (zero graphics,
   simple model).
@@ -156,6 +166,25 @@ ash <speaking command> <content>    keyed encoding
   of the speaking commands (also `'` and `"`). Unknown token = refusal
   with a message, nothing is sent to the game.
 - The apostrophe form behaves 1:1: `as 'co tam` sends `'bubabaka ...`.
+- Mandatory adapter execution of `buildSendLine` output: `as` and
+  `ash` are a LOCAL PLUGIN ALIAS prefix, not MUD commands. Sending a
+  literal `as powiedz ...` to the server fails on Arkadia (verified
+  live on 1.1.1: server answers `Slucham?`). `buildSendLine` returns a
+  string starting with `as ` (open) or `ash ` (keyed); the adapter MUST
+  strip that leading `as `/`ash ` prefix (or expand it via its local
+  alias system) and send the remaining game command (`<carrier> ...
+  <wire>`) to the game. Validate with `checkSend` first.
+- Arkadia `szepnij` target case (verified live from `?szepnij` and
+  probes on 1.1.1): game syntax `szepnij <komu> <co>` expects `<komu>`
+  in the DATIVE case (help example `szepnij czlowiekowi ...`). A
+  nominative or wrongly guessed non-dative form is refused with
+  `Szepnij komu co?`, whereas the role-noun dative `karczmarzowi`
+  succeeded. The adapter passes the player-typed target phrase as
+  given (or matches known room beings per the boundary rule below)
+  and MUST NOT synthesize Polish dative endings naively (blind `+owi`
+  fails on many nouns). Own whisper echo to an NPC uses a genitive
+  phrase after `do`, e.g. `Szepczesz do brodatego bystrookiego
+  mezczyzny:` (`mid` 36 chars, inside the 0-200 cap; 16/16 verified).
 - Adverb (`[jak]` slot): passed through EXACTLY as typed, never
   generated or randomized (owner decision 2026-12-22, game help
   syntax): carriers with the slot (`profile.adverbCarriers` = Arkadia
@@ -217,8 +246,9 @@ ash <speaking command> <content>    keyed encoding
 
 ## 5. Cryptographic model and dialects
 
-- Keyed mode: ChaCha20-Poly1305; key = scrypt(passphrase, fixed
-  documented salt, parameters to be confirmed at implementation time);
+- Keyed mode: ChaCha20-Poly1305 (RFC 8439); key = scrypt(UTF-8
+  passphrase, salt = ASCII `arksylab-js:v1-scrypt-salt`, N = 32768,
+  r = 8, p = 1, dkLen = 32) - parameters frozen (SPEC-FRAME sec. 2);
   a random 12-byte nonce per message.
 - Open mode: plaintext bytes + a checksum (CRC8) in the frame.
 - **Racial dialects (8 tables):** `human` (ID 0, default), `elf` (1),
@@ -233,9 +263,12 @@ ash <speaking command> <content>    keyed encoding
   table. The passphrase feeds only the cipher; the dialect ID travels
   in plaintext in the header (the dialect is not secret - it is the RP
   layer).
-- Line detection: a candidate is checked against the union of all
-  tables; at decode time, for every split point K=1..8 the tables are
-  tried in order. A candidate is accepted from table `tab` only when
+- Line detection: the normalized payload must pass candidateScore
+  >= 0.8, then split points are scanned as skip counts `S = 0..8` of
+  leading whitespace tokens from the start of the payload (never from
+  the end); for each candidate and each table `tab` (default dialect
+  first, then the rest by ID) the tables are tried in order. A
+  candidate is accepted from table `tab` only when
   the decoded header's `dialectId` equals `tab.id` AND CRC-8 (open) or
   the Poly1305 tag (keyed) verifies. The `dialectId` check is normative
   (SPEC-FRAME sec. 4 step 6): tables 3 and 5 share 63 of 64 syllables,
@@ -265,17 +298,24 @@ ash <speaking command> <content>    keyed encoding
   colon (optional following space) + payload. Case-insensitive.
   Measured on 140k+ log speech lines: 100% of canonical speech shapes
   matched, zero false-positive decodes (open or keyed).
-- Candidate: >= 80% of the payload tokens are 2-letter syllables from
-  the dictionary (union of all tables).
+- Candidate gate: `candidateScore` >= 0.8 - the number of valid
+  2-letter syllable units (in the union of all tables) divided by the
+  total unit count, where each non-syllable token adds 1 unit to the
+  denominator (`src/detect.js`).
 - Unknown recipient/content boundary (multi-word recipients, locative
-  complements): scan of split points K = 1..8 from the end of the
-  payload; the first attempt (table x split point) that passes
-  validation (CRC/tag) wins.
+  complements, adverbs before the frame): scan skip counts `S = 0..8`
+  of leading whitespace tokens from the start of the normalized
+  payload. Each remainder must consist of 8-letter wire words (only
+  the final word may be 2, 4 or 6 letters) of union syllables. The
+  first candidate x table passing frame and table validation wins.
 - Normalization before parsing: lowercase + stripping trailing
   punctuation (a player's autocorrect may capitalize the first letter
   and append a dot; normalization is idempotent for both option
   states).
-- Order of attempts: normalization -> syllable parsing -> validation.
+- Order of attempts: line match -> normalization -> candidate gate ->
+  split-point scan -> syllable-to-byte parse -> frame validation (exact
+  byte length, version, CRC-8/Poly1305 tag) plus `dialectId === tab.id`
+  check -> success or next candidate/table (SPEC-FRAME sec. 4).
 
 ## 7. Capacity and costs (hard numbers from the existing transport code)
 
@@ -288,7 +328,7 @@ ash <speaking command> <content>    keyed encoding
   binary bytes per line. The syllabic format costs ~50% of capacity -
   the price of entering public channels where base32 is not an option.
 
-## 8. Open points
+## 8. Engine versioning and adapter independence
 
 All design points closed. Version `1.0.0` marks the library as a stable,
 independent engine (owner decision 2026-12-22: this repository is its own
@@ -299,7 +339,7 @@ stages live in their own repositories.
 
 - Mode distinction NEVER relies on color alone - the textual marker
   `w ArkSylab:` / `w ArkSylab (haslo):` stays the mandatory layer
-  (sec. 8.1 still open).
+  (normative, see sec. 4).
 - Default colors: open `#35c4ff` (bright cyan), keyed `#b48cff`
   (lavender). Red/green/yellow are avoided - taken by combat UI, HP
   and gold. One pair to start; a light theme only on request.
@@ -317,7 +357,7 @@ stages live in their own repositories.
   24 swatches (including both defaults), preview of two lines, the
   target switching between "otwarty" and "haslo", the alpha slider
   hidden (text is always opaque). Beside it a hex command:
-  `/arksylab kolory otwarty|haslo #rrggbb`.
+  `/arksylab kolory otwarte|haslowe #rrggbb` (EN `open|keyed`).
 - Technical lessons from the bar plugin (to carry over): `setFgColor`
   on a label is a silent no-op, the text color goes through the
   `fgColor` property set BEFORE the echo; build widgets lazily (the

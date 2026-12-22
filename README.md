@@ -30,11 +30,22 @@ character race (GMCP `Char.Info`). Two modes:
 - **keyed** (`ash <command> ...`) - ChaCha20-Poly1305 with a key derived
   from a shared passphrase; the syllables are armor for the ciphertext.
 
+`as` and `ash` above are a local plugin alias prefix, not game commands.
+The adapter takes the string from `buildSendLine` (which starts with
+`as ` or `ash `), strips that leading `as `/`ash ` alias prefix and
+sends only the remaining game command (`powiedz ...`, `szepnij ...`,
+etc.) to the MUD; sending a literal `as powiedz ...` to the server
+fails (Arkadia answers `Slucham?`). On Arkadia `szepnij <komu> <co>`
+also expects the target `<komu>` in the dative case (see
+`docs/GAME-HELP.md` and `docs/DECISIONS.md` sec. 3).
+
 ## Packages
 
 | Package | Contents |
 |---|---|
 | [`arksylab-js`](packages/arksylab-js/README.md) | Protocol core: syllabic encoding, the frame (open/keyed modes), ChaCha20-Poly1305 + scrypt, line detection, the codec facade, host profiles, the `en`/`pl` message catalog, the bilingual `/arksylab` command vocabulary, send validation helpers, screen-width auto/reset state machine (`widthControl`). Usage examples and the dialect table. |
+
+Current package version: 1.1.1.
 
 This repository is an npm workspaces monorepo; the syllable tables and
 the golden cross-language vectors live in `vectors/` and are the source

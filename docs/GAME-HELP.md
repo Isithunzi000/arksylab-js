@@ -33,7 +33,12 @@ SKLADNIA
 ```
 
 `[jak]` - an optional adverb describing the manner of speaking. The
-command is shortened with a quote mark without a space.
+game help writes the shortcut glued to the next token (`'<tekst>`,
+`"[jak] <tekst>`), but the server also accepts a single space after the
+quote mark (verified live on Arkadia: `' <wire>` and `" <wire>` both
+pass and decode 100%). Without an adverb the `"` shortcut renders to
+other players as `mowi` (same verb as `powiedz`); with an adverb it
+renders as `mowi <przyslowek>` (live-measured on 1.1.1).
 
 ## krzyknij / pkrzyknij
 
@@ -60,6 +65,17 @@ UWAGA
     graczom dowolnej wiadomosci (rowniez takiej, ktora nie miesci
     sie w granicach odgrywania postaci).
 ```
+
+Live-verified on Arkadia (2026-12-22): `<komu>` must be in the
+**dative** case (`szepnij czlowiekowi ...` from game help; role-noun
+example `szepnij karczmarzowi ...`). A nominative or wrongly guessed
+non-dative target was refused by the game with `Szepnij komu co?`,
+whereas the dative noun form `karczmarzowi` worked (16/16 whisper
+decodes on engine 1.1.1). Own echo is `Szepczesz do <cel>: <tresc>`
+with `<cel>` in the genitive phrase; for an NPC without a spoken
+name it can be a multi-word appearance description such as
+`Szepczesz do brodatego bystrookiego mezczyzny:` (`mid` 36 chars).
+Do not automate Polish dative endings naively.
 
 ## opcje - autokorekta
 
