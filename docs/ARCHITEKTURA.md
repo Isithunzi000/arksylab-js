@@ -1,83 +1,62 @@
-# Architektura repo i mechanizmy dystrybucji
+# Architektura - ArkSylab
 
-Stan na 2026-12-22. Wszystkie mechanizmy zweryfikowane na zywo w istniejacych
-repozytoriach wlasciciela.
+Stan: 2026-12-22. Przepisane pod wzorzec library-vendor (wczesniej:
+monorepo z katalogami per klient). Dokument opisuje przeplywy; decyzje
+projektowe w USTALENIA, format ramki w SPEC-RAMKA.
 
-## 1. Struktura (jedno repo, trzy klientow)
+## Repozytoria
 
-```
-arkadia-arksylab/
-  docs/        dokumenty projektowe (zrodlo prawdy o ustaleniach)
-  vectors/     zlote wektory testowe (JSON) wspoldzielone JS + Lua
-  dargoth/     plugin Dargoth: plugin.json, src/, build -> zip
-  www/         rozszerzenie WWW: build -> zip chrome + xpi firefox
-  mudlet/      pakiet Mudlet: config.lua, lua/ -> arksylab.mpackage
-  tests/       macierz CI z guardem zmian per katalog
-```
+1. `arksylab-js` (to repo) - zrodlo prawdy o protokole: dokumenty
+   normatywne, tabele sylab (`vectors/`), rdzen biblioteczny
+   (`packages/arksylab-js` - od etapu 1), testy, CI. Wydania rdzenia
+   jako tagi semver (`vX.Y.Z`).
+2. `arkadia-dargoth-arksylab` - plugin klienta Dargoth: cienki adapter +
+   vendoring pinowanego rdzenia + testy straznicze.
+3. `www-arkadia_arksylab` - plugin klienta WWW: analogicznie.
+4. `arkadia-mudlet-arksylab` - port Lua (Mudlet 5.0.1, Lua 5.1.5);
+   implementuje protokol od nowa 1:1 przeciw zamrozonym wektorom
+   binarnym, pinowanym haszami.
 
-Dlaczego jedno repo: rdzen (slownik sylab, ramka, scrypt, ChaCha20)
-musi istniec w dwoch jezykach - JS (Dargoth/WWW) i Lua (Mudlet, brak
-runtime JS). Wspolny docs/ + vectors/ zamraza kompatybilnosc
-miedzyklientowa testami.
+## Wzorzec vendor (na sprawdzonym wzorcu arkszept-js)
 
-## 2. Lancuchy autoaktualizacji (zweryfikowane)
+- Rdzen rozwijany WYLACZNIE w `arksylab-js`. Kazde wydanie rdzenia to tag.
+- Repo klienta trzyma `LIBRARY-PIN.json` (tag, commit, sha256 kazdego
+  vendoringowanego pliku) oraz `scripts/vendor_library.py`: pobiera
+  tarball taga (codeload), weryfikuje sha256 kazdego pliku PRZED zapisem
+  (fail-closed - przy braku zgodnosci nic nie nadpisuje), kopiuje pliki
+  rdzenia do repo. Idempotentne: ten sam pin + ten sam tag = te same bajty.
+- Testy straznicze w repo klienta pilnuja zgodnosci vendoringu z pinem
+  (na wzorzec `library_vendor.test.mjs` i `shared_core_files.test.mjs`
+  z portu ArkSzeptu). Klient nigdy nie edytuje vendoringowanego rdzenia
+  lokalnie - zmiana idzie przez tag w bibliotece.
+- Przeplyw aktualizacji: tag w `arksylab-js` -> podbicie pina w repo
+  klienta -> re-vendor -> zielone testy -> wydanie klienta.
 
-### Dargoth
+## Dlaczego tak
 
-1. Release `vX.Y.Z` w tym repo z assetem `arksylab_X_Y_Z.zip`
-   (konwencja nazw: `arkbieg_1_0_23.zip`).
-2. arkadia-package-publish: workflow reczny pobiera zip z assetow
-   release'u, guard wersji (nazwa zip == PLUGIN_VERSION ==
-   plugin.json.metadata.version), publikacja do katalogu tokenem OIDC
-   (zero sekretow w repo), obowiazkowy audyt verify po publikacji.
-3. Klient Dargoth: plugin zainstalowany z katalogu sledzi najnowsze
-   wydanie i wczytuje nowa wersje sam przy kolejnym uruchomieniu.
-4. Dodanie pluginu = nowy wiersz w tabeli zrodel arkadia-package-publish.
+- Klienci Dargoth i WWW dziela rdzen JS 1:1 - jedna implementacja
+  kryptografii i kodowania, dwa cienkie adaptery (GMCP, storage, UI).
+- Mudlet (Lua) nie konsumuje JS - osobna implementacja protokolu w Lua,
+  rozwijana wylacznie przeciw wektorom testowym z biblioteki; wektory
+  trzymane w repo Mudlet z pinow haszami, wiec rozjazd miedzy JS a Lua
+  wykrywa CI, nie gracz w polu.
+- Maszyneria wydawnicza per klient jest identyczna ze sprawdzonym
+  wzorcem ArkSzeptu (pin, vendor, guard testy, release chain) - zero
+  nowego wynalazku.
 
-### WWW (przegladarkowy)
+## Lancuchy publikacji (zweryfikowane wczesniej)
 
-1. Wzorzec z www-arkadia_cal: scripts/build.js + make_release_zip.py
-   produkuja `arkadia_arksylab_X_Y_Z.zip` + `.xpi` w releases/.
-2. Dystrybucja: AMO (Firefox, podpisane xpi) + GitHub Pages (Chrome zip);
-   bez tagow/release'ow GitHub (decyzja obowiazujaca dla linii WWW).
-3. **Punkt do rozstrzygniecia na starcie etapu 2:** system pluginow
-   ES Module obejmuje zarowno Dargoth jak i klient WWW - jesli klient
-   WWW przyjmie ten sam bundle z katalogu/adresu, katalog www/ moze
-   byc zbedny, a build dargoth/ pokrywa oba klienty. Decyzja przed
-   pisaniem kodu www/.
+- Dargoth: `arkadia-package-publish` (OIDC), zip z assetow GitHub
+  Release; wersja zip == PLUGIN_VERSION == plugin.json.
+- WWW: xpi/zip przez AMO/Pages (wzorzec `www-arkadia_cal`).
+- Mudlet: wpis `sources.json` -> packages.mudlet.org trusted publishing.
+- Publikacja na kazdym kanale wylacznie na jawne polecenie wlasciciela;
+  wersja robocza konczy sie na GitHub Release. Jedna wersja `vX.Y.Z`
+  na wszystkie artefakty; tag i release tworzone w repo klienta.
 
-### Mudlet
+## Zasady wspolne dla wszystkich repo
 
-1. mudlet/ buduje `arksylab.mpackage` jako asset release'u tego repo.
-2. arkadia-mpackage (aggregator): wpis w sources.json
-   (mpackage: arksylab, source_repo: Isithunzi000/arkadia-arksylab,
-   asset: arksylab.mpackage). Sync waliduje wpisy per nazwa asseta;
-   wspoldzielenie repo zrodlowego przez wiele wpisow jest dopuszczalne.
-3. Reczny workflow sync-publish: pobiera pakiet z najnowszego release'u,
-   doklada pole created (wymog serwisu), skada deterministyczny wariant,
-   publikuje na packages.mudlet.org metoda trusted publishing (OIDC;
-   serwis otwiera PR przechodzacy walidacje i auto-merge).
-4. Klient Mudlet aktualizuje pakiet przez menedzer pakietow.
-5. Ponowne uruchomienie bez nowych wersji = brak zmian (idempotentnosc),
-   przerwany run wznawia sie od ostatniego ukonczonego kroku (state.json).
-
-## 3. Wersjonowanie
-
-Jedna wersja na wszystkie trzy artefakty: tag `vX.Y.Z` = zip Dargoth +
-zip/xpi WWW + mpackage w jednym release'u. Jedno zrodlo prawdy o wersji,
-etapy atomowe. Wersje per klient tylko przy rozjazdzie rytmow wydan.
-
-## 4. CI
-
-Guard zmian per katalog (wzorzec z arkadia-dargoth-testy): zmiana
-w dargoth/ odpala testy dargoth, zmiana w mudlet/ - testy mudlet,
-zmiana w vectors/ lub docs/SPEC-RAMKA.md - pelna macierz rdzenia
-w obu jezykach. Testy negatywne pisane przeciw STAREMU kodowi,
-dowod negatywny lokalnie (nigdy przez CI); CI tylko potwierdza.
-
-## 5. Bramki publikacji (wiazace)
-
-- Katalog Dargoth (arkadia-package-publish), AMO/Pages, packages.mudlet.org:
-  wylacznie na jawne polecenie wlasciciela.
-- Do momentu publikacji: instalacja reczna (zip z URL / mpackage
-  z pliku) - plugin dziala, autoaktualizacja nie.
+- Zero danych wrazliwych i wulgaryzmow (reguly stale, patrz README).
+- Zawartosc utrzymywana w standardzie bezpiecznym do upublicznienia.
+- Red->green: dowod RED lokalnie, nigdy przez CI; CI tylko potwierdza.
+- Wiadomosci commitow ASCII, krotkie, bez slangu.
