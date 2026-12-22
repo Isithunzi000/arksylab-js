@@ -17,20 +17,34 @@ dialect names, marker strings) are wire constants and stay unchanged.
 
 ## 2. Plugin commands
 
+The subcommand vocabulary is bilingual (owner decision 2026-12-22):
+the English form is the canonical one, Polish stays accepted for the
+Arkadia players. Both forms are ALWAYS accepted regardless of the UI
+locale (a player may mix languages); the locale only decides which
+form help and messages display. The vocabulary lives in the library
+(`src/commands.js`), the adapter never hardcodes a name.
+
 ```
-/arksylab haslo <haslo>        sets the passphrase in session memory
-/arksylab haslo reset          clears the passphrase (back to open mode)
-/arksylab dialekt auto         default dialect = character race from GMCP
-/arksylab dialekt czlowiek|elf|gnom|krasnolud|polelf|ogr|halfling|mutant
-/arksylab kolory               lists current colors
-/arksylab kolory otwarte <kolor>
-/arksylab kolory haslowe <kolor>
+/arksylab pass <pass>          (pl: haslo)  sets the passphrase in session memory
+/arksylab pass reset           (pl: haslo reset)  clears the passphrase
+/arksylab dialect auto         (pl: dialekt)  default dialect = character race from GMCP
+/arksylab dialect human|elven|gnomish|dwarven|half-elven|ogrish|halfling|mutant
+/arksylab colors               (pl: kolory)  lists current colors
+/arksylab colors open|keyed    (pl: otwarte|haslowe)  opens the NATIVE color picker
+/arksylab colors open|keyed <#rrggbb>      sets the color directly (hex fallback)
+/arksylab colors reset         (pl: kolory reset)  back to the defaults
 /arksylab status               state: passphrase, dialect, colors, stats
-/arksylab pomoc | help         full help (both aliases, identical text)
+/arksylab help                 (pl: pomoc)  full help
 ```
 
 - The passphrase is kept only in session memory (decision: no durable
   storage).
+- Colors: the picker is the primary input (owner decision: no RGB
+  typing unless the player wants precision); a hex argument sets the
+  color directly and is the fallback path. `colors reset` restores
+  both defaults. The library's `parseColorsArgs` returns a machine
+  action (`list` | `picker` | `set` | `reset` | error code); opening
+  a picker is the adapter's job.
 - The dialect is chosen per character (`api.storage.character`); `auto`
   maps the character race from the GMCP `Char.Info.race` package (sent
   by the MUD automatically at login) through a mapping table. Unknown
@@ -41,8 +55,9 @@ dialect names, marker strings) are wire constants and stay unchanged.
 - The universal (non-Arkadia) profile of the library accepts the
   English nominatives: human, elven, gnomish, dwarven, half-elven,
   ogrish, halfling, mutant (SYLLABLE-TABLES sec. "Names").
-- Colors: two (open, keyed); names from the client palette, the adapter
-  maps them; no per-channel configuration (zero graphics, simple model).
+- Colors: exactly two per character (open, keyed), each a #rrggbb hex
+  stored per character; no per-channel configuration (zero graphics,
+  simple model).
 - Unknown color/dialect name = error message + list of valid ones.
 - Unknown `/arksylab ...` command = short help is printed.
 - Message catalog: lives in the library (`src/messages.js`), machine-
@@ -58,6 +73,14 @@ as <speaking command> <content>     open encoding
 ash <speaking command> <content>    keyed encoding
 ```
 
+- The speaking commands are profile-defined (owner decision 2026-12-22):
+  the Arkadia profile carries the Polish set (`szepnij`, `powiedz`,
+  `ppowiedz`, `krzyknij`, `pkrzyknij` plus the apostrophe shortcuts
+  `'` and `"`, the double quote); the generic profile carries the
+  English mirror (`whisper`, `say`, `psay`, `shout`, `pshout`, `'`,
+  `"`) - each MUD ships its own list, the library never guesses. Help
+  lists the ACTIVE profile's carriers dynamically (`{carriers}`
+  placeholder in `help.full`, the adapter fills it from the profile).
 - The plugin validates the first token after the prefix; it must be one
   of the speaking commands (also `'` and `"`). Unknown token = refusal
   with a message, nothing is sent to the game.

@@ -28,6 +28,11 @@ decisions (DECISIONS), syllable tables of the six dialects
   Polish texts) + send validation helpers (frozen `SEND_ERRORS` codes,
   exact byte limits); re-exported from the package index, so a client
   adapter is a thin shell over the library.
+- Bilingual `/arksylab` subcommand vocabulary (`src/commands.js`, both
+  forms always accepted) + `parseColorsArgs` (no hex = the adapter
+  opens the native picker, hex = direct set, `colors reset` restores
+  defaults). Generic profile: English carrier set (whisper/say/psay/
+  shout/pshout); help lists the active profile's carriers dynamically.
 - Red->green locally throughout; the v1.0.0 tag only after stage 4
   closes (not earlier).
 

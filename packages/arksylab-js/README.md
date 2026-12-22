@@ -28,6 +28,12 @@ untouched.
   stable keys, `{param}` substitution, CLDR plural; Polish texts are
   ASCII-only (game convention). The adapter picks the locale, the
   library owns the wording.
+- Command vocabulary: the `/arksylab` subcommand names in both
+  locales (canonical English, Polish always accepted too); the adapter
+  never hardcodes a name. `parseColorsArgs` turns color input into a
+  machine action - no hex argument means the adapter opens the native
+  color picker, a valid `#rrggbb` sets the color directly, `colors
+  reset` restores both defaults.
 - Send validation helpers: carrier check, passphrase requirement,
   exact byte-limit check; refusals are frozen machine codes from
   `SEND_ERRORS`, the adapter maps a code to a catalog message.
