@@ -71,11 +71,20 @@ test('send refusal messages carry their machine params', () => {
   assert.ok(pl.includes('krzycz'));
 });
 
-test('full help exists in both locales and mentions the command set', () => {
+test('full help exists in both locales, localized command names, dynamic carriers', () => {
+  const carriers = 'szepnij, powiedz';
   for (const locale of LOCALES) {
-    const help = translate('help.full', {}, locale);
+    const help = translate('help.full', { carriers }, locale);
     assert.ok(help.includes('/arksylab'));
     assert.ok(help.includes('as ') || help.includes(' as'));
+    assert.ok(help.includes(carriers));
+    assert.ok(!help.includes('{carriers}'));
     assert.ok(help.length > 200);
   }
+  const en = translate('help.full', { carriers: 'x' }, 'en');
+  const pl = translate('help.full', { carriers: 'x' }, 'pl');
+  assert.ok(en.includes('/arksylab pass '));
+  assert.ok(pl.includes('/arksylab haslo '));
+  assert.ok(en.includes('colors reset'));
+  assert.ok(pl.includes('kolory reset'));
 });

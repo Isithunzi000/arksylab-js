@@ -12,24 +12,26 @@ export function resolveLocale(locale) {
 export const MESSAGES = {
   en: {
     'help.short':
-      'Unknown /arksylab command. See /arksylab pomoc.',
+      'Unknown /arksylab command. See /arksylab help.',
     'help.full':
       'ArkSylab - syllabic speech camouflage.\n' +
       '\n' +
       'Sending:\n' +
       '  as <command> <content>    open mode (PLAINTEXT - a disguise, not a cipher)\n' +
       '  ash <command> <content>   keyed mode (ChaCha20-Poly1305, shared passphrase)\n' +
-      '  commands: szepnij, powiedz, ppowiedz, krzyknij, pkrzyknij, \', "\n' +
+      '  commands: {carriers}\n' +
       '\n' +
       'Plugin commands:\n' +
-      '  /arksylab haslo <haslo>          set the passphrase (session memory only)\n' +
-      '  /arksylab haslo reset            clear the passphrase\n' +
-      '  /arksylab dialekt auto           dialect from the character race (GMCP)\n' +
-      '  /arksylab dialekt <name>         human|elven|gnomish|dwarven|half-elven|ogrish|halfling|mutant\n' +
-      '  /arksylab kolory                 list colors\n' +
-      '  /arksylab kolory otwarte|haslowe <#rrggbb>\n' +
+      '  /arksylab pass <pass>            set the passphrase (session memory only)\n' +
+      '  /arksylab pass reset             clear the passphrase\n' +
+      '  /arksylab dialect auto           dialect from the character race (GMCP)\n' +
+      '  /arksylab dialect <name>         human|elven|gnomish|dwarven|half-elven|ogrish|halfling|mutant\n' +
+      '  /arksylab colors                 list colors\n' +
+      '  /arksylab colors open|keyed      opens the color picker\n' +
+      '  /arksylab colors open|keyed <#rrggbb>   sets the color directly\n' +
+      '  /arksylab colors reset           back to the defaults\n' +
       '  /arksylab status                 state\n' +
-      '  /arksylab pomoc | help           this text',
+      '  /arksylab help                   this text',
     'pass.set':
       'Passphrase set (session memory only).',
     'pass.reset':
@@ -59,7 +61,7 @@ export const MESSAGES = {
     'error.recipientNotFound':
       "No being matching '{recipient}' here.",
     'error.keyedNeedsPassphrase':
-      'Keyed mode needs a passphrase: /arksylab haslo <haslo>',
+      'Keyed mode needs a passphrase: /arksylab pass <pass>',
     'status.line':
       'Passphrase: {passState}; dialect: {dialect}; colors: open {open}, keyed {keyed}',
   },
@@ -72,7 +74,7 @@ export const MESSAGES = {
       'Wysylka:\n' +
       '  as <komenda> <tresc>    tryb jawny (JAWNY TEKST - kamuflaz, nie szyfr)\n' +
       '  ash <komenda> <tresc>   tryb haslowy (ChaCha20-Poly1305, wspolne haslo)\n' +
-      '  komendy: szepnij, powiedz, ppowiedz, krzyknij, pkrzyknij, \', "\n' +
+      '  komendy: {carriers}\n' +
       '\n' +
       'Komendy pluginu:\n' +
       '  /arksylab haslo <haslo>          ustawia haslo (tylko pamiec sesji)\n' +
@@ -80,9 +82,11 @@ export const MESSAGES = {
       '  /arksylab dialekt auto           dialekt z rasy postaci (GMCP)\n' +
       '  /arksylab dialekt <nazwa>        czlowiek|elf|gnom|krasnolud|polelf|ogr|halfling|mutant\n' +
       '  /arksylab kolory                 lista kolorow\n' +
-      '  /arksylab kolory otwarte|haslowe <#rrggbb>\n' +
+      '  /arksylab kolory otwarte|haslowe     otwiera picker kolorow\n' +
+      '  /arksylab kolory otwarte|haslowe <#rrggbb>   ustawia kolor wprost\n' +
+      '  /arksylab kolory reset           przywrocenie wartosci domyslnych\n' +
       '  /arksylab status                 stan\n' +
-      '  /arksylab pomoc | help           ten tekst',
+      '  /arksylab pomoc                  ten tekst',
     'pass.set':
       'Ustawiono haslo (tylko pamiec sesji).',
     'pass.reset':
