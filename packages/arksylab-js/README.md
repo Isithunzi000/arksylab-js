@@ -44,9 +44,9 @@ untouched.
   per character in durable storage, never generated or held in memory
   by the library.
 
-The normative wire description: [docs/SPEC-FRAME.md](../../docs/SPEC-FRAME.md)
+The normative wire description: [docs/SPEC-FRAME.md](https://github.com/Isithunzi000/arksylab-js/blob/main/docs/SPEC-FRAME.md)
 in the repository root. The golden vectors consumed by the ports:
-[vectors/golden.json](../../vectors/golden.json).
+[vectors/golden.json](https://github.com/Isithunzi000/arksylab-js/blob/main/vectors/golden.json).
 
 ## API
 

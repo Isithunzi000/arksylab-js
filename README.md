@@ -58,4 +58,4 @@ of truth for every client port.
 
 ## License
 
-MIT (c) Isithunzi000, see [LICENSE](LICENSE).
+MIT (c) Isithunzi, see [LICENSE](LICENSE).
