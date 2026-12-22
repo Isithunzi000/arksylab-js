@@ -6,7 +6,7 @@
 export function createGenericProfile(overrides = {}) {
   return Object.freeze({
     name: 'generic',
-    carrierCommands: Object.freeze(['say', 'whisper', 'yell', "'", '"']),
+    carrierCommands: Object.freeze(['whisper', 'say', 'psay', 'shout', 'pshout', "'", '"']),
     sendPrefixes: Object.freeze({ open: 'as', keyed: 'ash' }),
     markers: Object.freeze({
       open: 'in Sylab:',

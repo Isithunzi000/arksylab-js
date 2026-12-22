@@ -98,5 +98,6 @@ export * from './syllables.js';
 export * from './detect.js';
 export * from './messages.js';
 export * from './sendcheck.js';
+export * from './commands.js';
 export { arkadiaProfile } from './profile/arkadia.js';
 export { genericProfile, createGenericProfile } from './profile/generic.js';

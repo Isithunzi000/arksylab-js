@@ -4,6 +4,7 @@ import {
   COMMAND_NAMES, commandName, matchCommand, parseColorsArgs,
 } from '../packages/arksylab-js/src/commands.js';
 import { arkadiaProfile } from '../packages/arksylab-js/src/profile/arkadia.js';
+import { genericProfile } from '../packages/arksylab-js/src/profile/generic.js';
 import { LOCALES } from '../packages/arksylab-js/src/messages.js';
 
 test('command vocabulary: en and pl expose the same keys', () => {
@@ -80,4 +81,9 @@ test('parseColorsArgs: malformed hex and unknown scope are machine errors', () =
 test('carrier commands are profile-defined; the arkadia profile stays polish', () => {
   assert.deepEqual([...arkadiaProfile.carrierCommands],
     ['szepnij', 'powiedz', 'ppowiedz', 'krzyknij', 'pkrzyknij', "'", '"']);
+});
+
+test('the generic profile uses the english carrier set', () => {
+  assert.deepEqual([...genericProfile.carrierCommands],
+    ['whisper', 'say', 'psay', 'shout', 'pshout', "'", '"']);
 });
