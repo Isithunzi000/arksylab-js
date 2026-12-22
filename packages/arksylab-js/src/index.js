@@ -73,11 +73,12 @@ export function createCodec({ tables, profile }) {
     // preserved byte for byte (DECISIONS sec. 4, the one-line
     // invariant)
     processLine(line, { key = null, defaultDialectId } = {}) {
-      const m = matchSpeakingLine(line);
+      const clean = String(line).replace(/[\r\n]/g, '');
+      const m = matchSpeakingLine(clean);
       if (!m) return { matched: false };
       const decoded = this.decodePayload(m.payload, { key, defaultDialectId });
       if (!decoded) return { matched: false };
-      const prefix = line.slice(0, line.length - m.payload.length);
+      const prefix = clean.slice(0, clean.length - m.payload.length);
       const marker = decoded.mode === 'keyed'
         ? profile.markers.keyed : profile.markers.open;
       return {

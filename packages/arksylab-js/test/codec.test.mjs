@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createCodec } from '../src/index.js';
+import { matchSpeakingLine } from '../src/detect.js';
 import { loadDialects } from '../src/syllables.js';
 import { deriveKey } from '../src/crypto.js';
 import { arkadiaProfile } from '../src/profile/arkadia.js';
@@ -205,4 +206,22 @@ test('processLine: open mode decodes exact content for all 64 sender/default pai
     }
   }
   assert.equal(checked, 7680);
+});
+
+test('CRLF hardening: matchSpeakingLine and processLine handle raw telnet CR and LF endings', () => {
+  const codec = makeCodec();
+  const text = 'linia z surowego telnetu crlf';
+  const { wire } = codec.encodeForSend(text, { mode: 'open', dialectId: 3 });
+  const raw = `Arahi mowi do ciebie: ${wire}`;
+  for (const suffix of ['\r', '\r\n']) {
+    const m = matchSpeakingLine(raw + suffix);
+    assert.ok(m, `matchSpeakingLine must match with suffix ${JSON.stringify(suffix)}`);
+    assert.equal(m.kto, 'Arahi');
+    assert.equal(m.payload, wire);
+    const res = codec.processLine(raw + suffix, {});
+    assert.ok(res.matched, 'processLine must decode CRLF raw line');
+    assert.equal(res.content, text);
+    assert.ok(!res.line.includes('\r'), 'output line must not contain stray CR');
+    assert.equal(res.line, `Arahi mowi do ciebie: w ArkSylab: ${text}`);
+  }
 });

@@ -67,7 +67,7 @@ are anonymized or generic; raw logs do not go into the repository.
 ^(?:(?<kto>.{1,120}?) )?(?<verb>mowisz|mowi|szepczesz|szepcze|krzyczysz|krzyczy)\b(?<mid>[^:]{0,200})?: ?(?<payload>.+)$
 ```
 
-(case-insensitive; verb forms ordered longest-first so `mowi` never
+(case-insensitive; input `\r` and `\n` stripped in code (1.1.1) so raw CRLF lines match; verb forms ordered longest-first so `mowi` never
 matches inside `mowisz`; `\b` after the verb rejects participles like
 `mowiac`; `kto` is optional for own echoes like `Mowisz:`; `mid` holds
 `do <cel>` / locative / adverb / language phrase before the colon.)

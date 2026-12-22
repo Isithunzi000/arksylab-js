@@ -17,7 +17,10 @@ export function normalizePayload(text) {
 // -> { kto, verb, mid, payload } | null ; groups are raw (not
 // normalized) - the caller preserves the original for display
 export function matchSpeakingLine(line) {
-  const m = LINE_PATTERN.exec(line);
+  // JS `.` excludes CR and LF: strip line-break characters so raw
+  // telnet lines ending in \r\n match like clean trigger strings.
+  const clean = String(line).replace(/[\r\n]/g, '');
+  const m = LINE_PATTERN.exec(clean);
   if (!m || !m.groups) return null;
   return {
     kto: m.groups.kto ?? '',

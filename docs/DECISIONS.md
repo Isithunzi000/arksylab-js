@@ -235,6 +235,12 @@ ash <speaking command> <content>    keyed encoding
 
 ## 6. Detection and decoding
 
+- Line-break hardening (1.1.1): `matchSpeakingLine` and `processLine`
+  strip `\r` and `\n` characters before matching (in JS neither `.`
+  nor `$` tolerates trailing CR/LF, so raw telnet `\r\n` lines or
+  CRLF log lines would otherwise fail `.+$`). Output `line` prefix is
+  computed on the line-break-free string. `processLine` still expects
+  ANSI-stripped input (adapters strip ANSI).
 - Line pattern (`LINE_PATTERN` in `src/detect.js`, verified on both
   session log archives): optional subject `kto` (1-120 chars, multi-
   word allowed; observed max 87) + verb from the six forms longest-
