@@ -96,5 +96,7 @@ export * from './crypto.js';
 export * from './frame.js';
 export * from './syllables.js';
 export * from './detect.js';
+export * from './messages.js';
+export * from './sendcheck.js';
 export { arkadiaProfile } from './profile/arkadia.js';
 export { genericProfile, createGenericProfile } from './profile/generic.js';
