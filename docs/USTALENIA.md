@@ -16,17 +16,24 @@ wszystkie decyzje sa zamkniete, chyba ze oznaczono inaczej.
 ```
 /arksylab haslo <haslo>        ustawia haslo w pamieci sesji
 /arksylab haslo reset          czysci haslo (powrot do trybu otwartego)
+/arksylab dialekt auto         domyslny dialekt = rasa postaci z GMCP
+/arksylab dialekt elfi|gnomi|krasnoludzki|polelfi|ludzki|ogrzy
 /arksylab kolory               lista aktualnych kolorow
 /arksylab kolory otwarte <kolor>
 /arksylab kolory haslowe <kolor>
-/arksylab status               stan: haslo tak/nie, kolory, statystyka
+/arksylab status               stan: haslo, dialekt, kolory, statystyka
 /arksylab pomoc | help         pelna pomoc (oba aliasy, identyczna tresc)
 ```
 
 - Haslo trzymane wylacznie w pamieci sesji (decyzja: bez zapisu trwalego).
+- Dialekt wybierany per postać (`api.storage.character`); `auto`
+  mapuje rase postaci z pakietu GMCP `Char.Info.race` (wysylany przez
+  muda automatycznie przy logowaniu) wg tabeli mapowania. Nierozpoznana
+  rasa = `ludzki` (graceful fallback). Dokladne wartosci stringow rasy
+  do weryfikacji na zywo przy implementacji (nie wystepuja w logach).
 - Kolory: dwa (otwarte, haslowe); nazwy z palety klienta, adapter mapuje;
   brak konfiguracji per-kanal (zero grafiki, prosty model).
-- Nieznana nazwa koloru = komunikat bledu + lista poprawnych nazw.
+- Nieznana nazwa koloru/dialektu = komunikat bledu + lista poprawnych.
 - Nieznana komenda `/arksylab ...` = wypisanie skroconej pomocy.
 
 ## 3. Wysylka
@@ -43,9 +50,11 @@ ash <komenda mowienia> <tresc>    kodowanie haslowe
 - ppowiedz: opcjonalny przyslowek przechodzi nietkniety:
   `ash "wesolo do elfa czesc` -> `"wesolo bubabaka ...`.
 - Granica odbiorca/tresc przy komendach z odbiorca (`szepnij X ...`,
-  `powiedz do X ...`): dopasowanie do istot znanych z lokacji (GMCP/obiekty
-  pokoju), najdluzszy pasujacy przedrostek; brak dopasowania = odmowa
-  z komunikatem. Bez zgadywania.
+  `powiedz do X ...`): dopasowanie do istot znanych z lokacji (GMCP/
+  obiekty pokoju), najdluzszy pasujacy przedrostek; brak dopasowania =
+  odmowa z komunikatem. Bez zgadywania.
+- Dialekt kodowania = dialekt skonfigurowany dla postaci (pkt 2); ID
+  leci w naglowku ramki (SPEC-RAMKA pkt 2).
 - Limit dlugosci: ok. 1175 znakow jawnych w trybie haslowym, ok. 1200
   w otwartym, na jedna linie gry. Powyzej = odmowa z komunikatem.
   Wariant wielolinijkowy: brak (decyzja na v1).
@@ -62,20 +71,27 @@ ash <komenda mowienia> <tresc>    kodowanie haslowe
 - **Inwariant jednej linii:** zero gagow, zero doklejanych linii, zero
   tooltipow. Plugin nigdy nie zmienia liczby linii gry.
 - Nieudana proba dekodowania (cudze haslo, brak hasla, uszkodzony ciag):
-  linia przechodzi nietknieta ("jak nie umie, to nie"). Opcjonalny subtelny
-  marker `[ArkSylab?]` pod przełacznikiem - domyslnie wylaczony (punkt
-  otwarty, pkt 8).
+  linia przechodzi nietknieta ("jak nie umie, to nie"). Opcjonalny
+  subtelny marker `[ArkSylab?]` pod przełacznikiem - domyslnie wylaczony
+  (punkt otwarty, pkt 8).
 
-## 5. Model kryptograficzny
+## 5. Model kryptograficzny i dialekty
 
 - Tryb haslowy: ChaCha20-Poly1305; klucz = scrypt(haslo, sol stala
   udokumentowana, parametry do potwierdzenia przy implementacji);
   losowy nonce 12 B na wiadomosc.
 - Tryb otwarty: jawne bajty + suma kontrolna (CRC8) w ramce.
-- Slownik 64 sylab CV (2 litery, czysty ASCII) jest STALY i PUBLICZNY;
-  haslo NIE permutuje tabeli. Haslo karmi wylacznie szyfr.
-- Bit trybu w pierwszym bajcie ramki (0 = otwarty, 1 = haslowy); odbiorca
-  odczytuje tryb zamiast zgadywac. Tag AEAD / CRC sa twarda walidacja.
+- **Dialekty rasowe (6 tabel):** `ludzki` (ID 0, wartosc domyslna),
+  `elfi` (1), `gnomi` (2), `krasnoludzki` (3), `polelfi` (4), `ogrzy` (5);
+  ID 6-7 zarezerwowane. Kazda tabela: 64 sylaby CV, 2 litery, czysty
+  ASCII; wspolny zestaw samoglosek (a e i o u y), roznicowanie
+  spolgloskami (SPEC-RAMKA pkt 1).
+- Tabela jest STALA i PUBLICZNA; haslo NIE permutuje tabeli. Haslo karmi
+  wylacznie szyfr; ID dialektu leci jawno w naglowku (dialekt nie jest
+  tajny - to warstwa RP).
+- Detekcja linii: kandydat sprawdzany przeciw sumie wszystkich tabel;
+  przy dekodowaniu dla kazdego punktu podzialu K=1..8 probowane sa
+  tabele po kolei - walidacja CRC/tag wybiera zwyciezce.
 - Brak PFS; wyciek hasla = cala historia. W dokumentacji uzytkowej
   wyjasnione bez owijania.
 - Tryb otwarty = jawny tekst w przebraniu; ostrzezenie wielkimi literami
@@ -83,24 +99,28 @@ ash <komenda mowienia> <tresc>    kodowanie haslowe
 
 ## 6. Detekcja i dekodowanie
 
-- Wzorzec linii: subjekt (1-60 znakow, wielowyrazowy dozwolony) + czasownik
-  (`mowi|szepcze|krzyczy`) + segment srodkowy 0-4 slowa (do ciebie /
-  komplement lokacyjny / przyslowek) + dwukropek (opcjonalna spacja przed)
-  + ladunek. Dopasowanie bez uwzglednienia wielkosci liter.
-- Kandydat: >= 80% tokenow ladunku to 2-literowe sylaby ze slownika.
+- Wzorzec linii: subjekt (1-60 znakow, wielowyrazowy dozwolony) +
+  czasownik (`mowi|szepcze|krzyczy`) + segment srodkowy 0-4 slowa
+  (do ciebie / komplement lokacyjny / przyslowek) + dwukropek
+  (opcjonalna spacja przed) + ladunek. Dopasowanie bez uwzglednienia
+  wielkosci liter.
+- Kandydat: >= 80% tokenow ladunku to 2-literowe sylaby ze slownika
+  (suma wszystkich tabel).
 - Nieznana granica odbiorca/tresc (odbior wielowyrazowy, komplementy
   lokacyjne): skan punktow podzialu K = 1..8 od konca ladunku; pierwsza
-  proba, ktora przejdzie walidacje (CRC/tag), wygrywa.
+  proba (tabela x punkt podzialu), ktora przejdzie walidacje (CRC/tag),
+  wygrywa.
 - Normalizacja przed parsowaniem: male litery + odiciecie koncowej
   interpunkcji (autokorekta gracza moze kapitalizowac pierwsza litere
-  i doklejac kropke; normalizacja jest idempotentna dla obu stanow opcji).
+  i doklejac kropke; normalizacja jest idempotentna dla obu stanow
+  opcji).
 - Kolejnosc prob: normalizacja -> parsowanie sylab -> walidacja.
 
 ## 7. Pojemnosc i koszty (twarde liczby z kodu istniejacego transportu)
 
 - Limit wejscia gry: 4096 B/komenda; sufit protokolowy 3800 znakow.
-- Na linie: przedrostek (~18 znakow) + naglowek ramki (do uzgodnienia
-  z formatem) + 3736 znakow ladunku.
+- Na linie: przedrostek (~18 znakow) + naglowek ramki + 3736 znakow
+  ladunku.
 - Kodowanie sylabowe: 4 sylaby = 3 bajty, spacja co grupe; ~3,0 znaku
   na bajt (czyste CV); ~1245 B binarnych na linie; po narzucie ramki
   ~1200 B jawnych (otwarty) / ~1175 B (haslowy).
@@ -112,7 +132,7 @@ ash <komenda mowienia> <tresc>    kodowanie haslowe
 
 1. Znacznik trybu haslowego: `w ArkSylab (haslo):` (rekomendacja) czy samo
    `w ArkSylab:` z rozroznieniem wylacznie kolorem?
-2. Po nieudanej probie: czysta linia (rekomendacja) czy marker `[ArkSylab?]`
-   domyslnie wylaczony?
+2. Po nieudanej probie: czysta linia (rekomendacja) czy marker
+   `[ArkSylab?]` domyslnie wylaczony?
 3. Trwalosc hasla: potwierdzic pamiec sesji jako jedyny wariant.
 4. Losowy przyslowek w ppowiedz (slot `[jak]`) jako kosmetyka: etap 2.

@@ -5,20 +5,25 @@ Stan na 2026-12-22. Kazdy etap = wlasne zlecenie; brak zgody = brak prac.
 ## Etap 0 - szkielet (repo, spec, wektory)
 
 - Katalogi wg ARCHITEKTURA pkt 1.
-- Finalizacja tabeli 64 sylab (filtracja wulgaryzmow i kolizji),
-  zamrozenie w SPEC-RAMKA.
-- Wektory zlote: pary (tresc, haslo, oczekiwany ciag) generowane
-  skryptem z referencyjnej implementacji; reczna kontrola czytelnosci.
+- Finalizacja szesciu tabel sylab (filtracja kazdej osobno:
+  wulgaryzmy po sklejeniu, kolizje z czestymi slowami), zamrozenie
+  w SPEC-RAMKA.
+- Weryfikacja na zywo wartosci `Char.Info.race` (mapowanie rasa ->
+  dialekt dla trybu `auto`; nie wystepuja w logach sesji).
+- Wektory zlote: pary (dialekt, tresc, haslo, oczekiwany ciag)
+  generowane skryptem z referencyjnej implementacji; reczna kontrola
+  czytelnosci.
 - CI: guard zmian per katalog + macierz wektorow.
 
 ## Etap 1 - rdzen JS + adapter Dargoth
 
-- Rdzen czysty JS (zero zaleznosci, ESM): slownik, ramka, scrypt,
-  ChaCha20-Poly1305, opancerzenie sylabowe, parser komend mowienia
-  (rowniez formy apostrofowe), detekcja linii (wzorzec z LOGI-FORMATY),
-  skan podzialu K=1..8, normalizacja, podmiana wyswietlania
-  (format: USTALENIA pkt 4).
-- Komendy /arksylab (haslo, kolory, status, pomoc|help).
+- Rdzen czysty JS (zero zaleznosci, ESM): slowniki 6 dialektow, ramka,
+  scrypt, ChaCha20-Poly1305, opancerzenie sylabowe, parser komend
+  mowienia (rowniez formy apostrofowe), detekcja linii (wzorzec z
+  LOGI-FORMATY), skan podzialu K=1..8 po tabelach, normalizacja,
+  podmiana wyswietlania (format: USTALENIA pkt 4).
+- Komendy /arksylab (haslo, dialekt z trybem auto z rasy GMCP,
+  kolory, status, pomoc|help).
 - Dopasowanie odbiorcow wysylki do istot z lokacji (GMCP), odmowy.
 - Testy wg listy fixtur LOGI-FORMATY pkt 5; dowod negatywny lokalnie.
 - Build zip (guard wersji wg konwencji), release v1.0.0 z assetem.

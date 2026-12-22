@@ -6,7 +6,9 @@ Dargoth, WWW (przegladarkowy) i Mudlet.
 Idea: tresc komend mowienia (`szepnij`, `powiedz`, `ppowiedz`, `krzyknij`,
 `pkrzyknij`) jest zamieniana na sylabowy ciag wygladajacy jak obcy jezyk
 (klimat fantasy), a plugin po stronie odbiorcy odkodowuje go z powrotem na
-tekst jawny. Dwa tryby:
+tekst jawny. Szesc dialektow rasowych (`ludzki`, `elfi`, `gnomi`,
+`krasnoludzki`, `polelfi`, `ogrzy`) - domyslnie dialekt dobierany automatycznie
+z rasy postaci (GMCP `Char.Info`). Dwa tryby:
 
 - **otwarty** (`as <komenda> ...`) - staly publiczny slownik sylab; tresc
   jest JAWNA, format to przebranie, nie szyfr;
