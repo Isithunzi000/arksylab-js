@@ -34,8 +34,8 @@ dialect names, marker strings) are wire constants and stay unchanged.
 - The dialect is chosen per character (`api.storage.character`); `auto`
   maps the character race from the GMCP `Char.Info.race` package (sent
   by the MUD automatically at login) through a mapping table. Unknown
-  race = `ludzki` (graceful fallback). Exact race string values to be
-  verified live during implementation (they do not appear in logs).
+  race = `ludzki` (graceful fallback). Verified value: `gnom` (live session, see GMCP-NOTES.md);
+  other codes are mapped only after in-game verification, never guessed.
 - Colors: two (open, keyed); names from the client palette, the adapter
   maps them; no per-channel configuration (zero graphics, simple model).
 - Unknown color/dialect name = error message + list of valid ones.

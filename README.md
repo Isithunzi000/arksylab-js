@@ -62,6 +62,8 @@ Flow details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   shapes (mined from session logs, anonymized)
 - [docs/GAME-HELP.md](docs/GAME-HELP.md) - game help excerpts relevant
   to the plugin
+- [docs/GMCP-NOTES.md](docs/GMCP-NOTES.md) - live-verified GMCP facts
+  (modules, race codes, connection notes)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - repositories, vendor
   model, publication chains
 - [docs/STAGE-PLAN.md](docs/STAGE-PLAN.md) - work stages and open points
