@@ -20,6 +20,8 @@ test('command vocabulary: en and pl expose the same keys', () => {
 });
 
 test('command names: polish equivalents of the owner vocabulary', () => {
+  assert.equal(commandName('dialect', 'pl'), 'dialekt');
+  assert.equal(commandName('dialect', 'en'), 'dialect');
   assert.equal(commandName('pass', 'pl'), 'haslo');
   assert.equal(commandName('pass', 'en'), 'pass');
   assert.equal(commandName('colors', 'pl'), 'kolory');
@@ -34,6 +36,10 @@ test('command names: polish equivalents of the owner vocabulary', () => {
 });
 
 test('matchCommand accepts both locales, case-insensitive', () => {
+  assert.ok(matchCommand('dialect', 'dialekt'));
+  assert.ok(matchCommand('dialect', 'DIALEKT'));
+  assert.ok(matchCommand('dialect', 'dialect'));
+  assert.ok(!matchCommand('dialect', 'dialekty'));
   assert.ok(matchCommand('pass', 'haslo'));
   assert.ok(matchCommand('pass', 'PASS'));
   assert.ok(matchCommand('pass', 'pass'));

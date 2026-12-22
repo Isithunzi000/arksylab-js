@@ -20,7 +20,7 @@ export const COMMAND_NAMES = Object.freeze({
   pl: Object.freeze({
     pass: 'haslo',
     passReset: 'reset',
-    dialect: 'dialect',
+    dialect: 'dialekt',
     colors: 'kolory',
     colorsOpen: 'otwarte',
     colorsKeyed: 'haslowe',
@@ -45,7 +45,7 @@ export function matchCommand(key, token) {
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
-// Wire bytes for a plain GMCP request (no body): IAC SB GMCP <pkg> IAC SE.
+// Wire bytes for a plain GMCP request (no body): IAC SB 201 <pkg> IAC SE.
 // Verified online against Arkadia 2026-12-22: the server answers a
 // char.info request even when the game command `stan` does not resend it.
 export function buildGmcpRequest(packageName) {

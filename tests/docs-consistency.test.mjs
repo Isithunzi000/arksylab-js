@@ -128,3 +128,9 @@ test('Markdown tables are contiguous (no prose lines inserted between header and
     }
   }
 });
+
+test('gmcp request comment in commands.js names telnet option 201 without literal GMCP token', () => {
+  const src = read('packages/arksylab-js/src/commands.js');
+  assert.ok(!src.includes('IAC SB GMCP'), 'commands.js comment still names a literal GMCP token');
+  assert.ok(src.includes('IAC SB 201 <pkg> IAC SE'), 'commands.js comment missing IAC SB 201 framing');
+});

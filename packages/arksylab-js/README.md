@@ -187,4 +187,4 @@ the winner.
 
 - Zero sensitive data, zero profanity (enforced by repository tests).
 - Content maintained at a safe-to-publish standard; MIT license.
-- Current package version: 1.1.1. Version 1.0.0 established this engine as stable and independent of client adapter stages.
+- Current package version: 1.1.2. Version 1.0.0 established this engine as stable and independent of client adapter stages.

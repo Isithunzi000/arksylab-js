@@ -1,6 +1,6 @@
 # ArkSylab design decisions (normative)
 
-Status: 2026-12-22. Current package version: 1.1.1. This document
+Status: 2026-12-22. Current package version: 1.1.2. This document
 supersedes chat agreements; all decisions are closed unless marked
 otherwise. Translated to English in
 the wave 0.5 language pass; the Polish game-domain literals (commands,

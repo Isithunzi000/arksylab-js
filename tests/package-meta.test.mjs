@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkgDir = join(root, 'packages', 'arksylab-js');
 const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 test('package ships its MIT LICENSE file identical to the repository LICENSE', () => {
   const lic = join(pkgDir, 'LICENSE');
@@ -20,7 +21,8 @@ test('package ships its MIT LICENSE file identical to the repository LICENSE', (
 test('package metadata matches the published sibling libraries convention', () => {
   assert.equal(pkg.name, 'arksylab-js');
   assert.equal(pkg.private, undefined);
-  assert.equal(pkg.version, '1.1.1');
+  assert.equal(pkg.version, '1.1.2');
+  assert.equal(rootPkg.version, pkg.version);
   assert.equal(pkg.author, 'Isithunzi000');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.repository?.type, 'git');
