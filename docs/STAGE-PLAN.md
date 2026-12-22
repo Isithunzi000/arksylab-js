@@ -24,6 +24,10 @@ decisions (DECISIONS), syllable tables of the six dialects
   file must stay byte-identical with the generator output, CI-enforced).
 - All 8 GMCP race codes verified (GMCP-NOTES); SPEC-FRAME bumped to
   0.4 with every implementation parameter frozen.
+- Message catalog `en`/`pl` (machine-stable keys, CLDR plural, ASCII
+  Polish texts) + send validation helpers (frozen `SEND_ERRORS` codes,
+  exact byte limits); re-exported from the package index, so a client
+  adapter is a thin shell over the library.
 - Red->green locally throughout; the v1.0.0 tag only after stage 4
   closes (not earlier).
 

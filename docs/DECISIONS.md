@@ -45,6 +45,11 @@ dialect names, marker strings) are wire constants and stay unchanged.
   maps them; no per-channel configuration (zero graphics, simple model).
 - Unknown color/dialect name = error message + list of valid ones.
 - Unknown `/arksylab ...` command = short help is printed.
+- Message catalog: lives in the library (`src/messages.js`), machine-
+  stable keys, `{param}` substitution, CLDR plural. Two locales: `en`
+  (default) and `pl` (opt-in per call, with `en` fallback for missing
+  keys). Polish texts are ASCII-only (game convention, see
+  LINE-FORMATS sec. 3); the adapter only picks the locale.
 
 ## 3. Sending
 
@@ -68,6 +73,10 @@ ash <speaking command> <content>    keyed encoding
 - Length limit: about 1175 chars of plaintext in keyed mode, about 1200
   in open mode, per one game line. Above that = refusal with a message.
   Multi-line variant: none (v1 decision).
+- Send validation lives in the library (`src/sendcheck.js`): carrier
+  check, passphrase requirement, exact byte-limit check (exact numbers
+  in SPEC-FRAME), refusal = machine code from the frozen `SEND_ERRORS`
+  set; the adapter maps the code to a catalog message.
 
 ## 4. Reception and display (invariants)
 

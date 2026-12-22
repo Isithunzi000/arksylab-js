@@ -24,6 +24,13 @@ untouched.
 - Keyed mode: ChaCha20-Poly1305 (RFC 8439), key = scrypt(passphrase,
   fixed salt, N=32768 r=8 p=1), random 12-byte nonce per message, the
   3-byte frame header as additional authenticated data.
+- Message catalog: `en` (default) and `pl` (opt-in) locales, machine-
+  stable keys, `{param}` substitution, CLDR plural; Polish texts are
+  ASCII-only (game convention). The adapter picks the locale, the
+  library owns the wording.
+- Send validation helpers: carrier check, passphrase requirement,
+  exact byte-limit check; refusals are frozen machine codes from
+  `SEND_ERRORS`, the adapter maps a code to a catalog message.
 
 The normative wire description: [docs/SPEC-FRAME.md](../../docs/SPEC-FRAME.md)
 in the repository root. The golden vectors consumed by the ports:
