@@ -1,64 +1,64 @@
-# Plan etapow ArkSylab
+# Plan etapow - ArkSylab
 
-Stan na 2026-12-22. Kazdy etap = wlasne zlecenie; brak zgody = brak prac.
+Stan: 2026-12-22. Doprecyzowany pod podzial na repozytoria
+(wzorzec library-vendor, patrz ARCHITEKTURA). Decyzje: USTALENIA.
 
-## Etap 0 - szkielet (repo, spec, wektory)
+## Etap 0 - analiza (zamkniety)
 
-- Katalogi wg ARCHITEKTURA pkt 1.
-- Finalizacja szesciu tabel sylab (filtracja kazdej osobno:
-  wulgaryzmy po sklejeniu, kolizje z czestymi slowami), zamrozenie
-  w SPEC-RAMKA.
-- Weryfikacja na zywo wartosci `Char.Info.race` (mapowanie rasa ->
-  dialekt dla trybu `auto`; nie wystepuja w logach sesji).
-- Wektory zlote: pary (dialekt, tresc, haslo, oczekiwany ciag)
-  generowane skryptem z referencyjnej implementacji; reczna kontrola
-  czytelnosci.
-- CI: guard zmian per katalog + macierz wektorow.
+Formaty linii mowienia zebrane z logow sesji (LOGI-FORMATY), pomoce
+komend (POMOCE-GRE), specyfikacja ramki (SPEC-RAMKA), decyzje projektowe
+(USTALENIA), tabele sylab szesciu dialektow (TABELE-SYLAB,
+`vectors/dialekty.json`).
 
-## Etap 1 - rdzen JS + adapter Dargoth
+## Etap 1 - arksylab-js: rdzen (repo: arksylab-js)
 
-- Rdzen czysty JS (zero zaleznosci, ESM): slowniki 6 dialektow, ramka,
-  scrypt, ChaCha20-Poly1305, opancerzenie sylabowe, parser komend
-  mowienia (rowniez formy apostrofowe), detekcja linii (wzorzec z
-  LOGI-FORMATY), skan podzialu K=1..8 po tabelach, normalizacja,
-  podmiana wyswietlania (format: USTALENIA pkt 4).
-- Komendy /arksylab (haslo, dialekt z trybem auto z rasy GMCP,
-  kolory, status, pomoc|help).
-- Dopasowanie odbiorcow wysylki do istot z lokacji (GMCP), odmowy.
-- Testy wg listy fixtur LOGI-FORMATY pkt 5; dowod negatywny lokalnie.
-- Build zip (guard wersji wg konwencji), release v1.0.0 z assetem.
-- Publikacja do katalogu: wylacznie na polecenie.
+- Szkielet pakietu `packages/arksylab-js` (ES module, node --test +
+  python unittest przy narzedziach, CI).
+- Moduly: ramka (naglowek, tryby, dialekty), kodowanie sylabowe
+  (64 CV, 4 sylaby = 3 bajty, padding), ChaCha20-Poly1305 + scrypt
+  (klucz ze wspolnego hasla), detekcja i normalizacja linii.
+- Wektory testowe krzyzowe: binarne zlote wektory JS, z ktorych
+  korzystaja tez porty (pinowane haszami).
+- Weryfikacja na zywo wartosci GMCP `Char.Info.race` (fallback ludzki).
+- Red->green lokalnie; tag v1.0.0 po zamknieciu etapu 4 (nie wczesniej).
 
-## Etap 2 - klient WWW
+## Etap 2 - arkadia-dargoth-arksylab
 
-- Rozstrzygniecie: wspolny bundle ES Module czy rozszerzenie
-  (ARCHITEKTURA pkt 2 WWW). Potem implementacja wg ustalonego wzorca,
-  build + dystrybucja AMO/Pages.
+- Maszyneria vendor: LIBRARY-PIN.json + scripts/vendor_library.py +
+  testy straznicze (wzorce z portu ArkSzeptu).
+- Adapter Dargoth: triggery mowienia, GMCP, storage per postac,
+  komendy /arksylab, okno kolorow (natywny picker + hex + podglad).
+- Wydanie na GitHub Release (bez publikacji w katalogu - osobny rozkaz).
 
-## Etap 3 - Mudlet
+## Etap 3 - www-arkadia_arksylab
 
-- Port rdzenia do Lua (te same wektory), pakiet mpackage, testy.
-- Wpis w arkadia-mpackage/sources.json + publikacja: na polecenie.
+- Ten sam pinowany rdzen JS + adapter www; okno kolorow jak w Dargoth.
+- Wydanie xpi/zip przez AMO/Pages na rozkaz.
 
-## Etap 4 - zamkniecie
+## Etap 4 - arkadia-mudlet-arksylab
 
-- README uzytkowe (wielkimi literami: tryb otwarty = jawny tekst),
-  pomoc pluginu, sprzatanie dokumentow.
+- Implementacja Lua 1:1 przeciw pinowanym wektorom (toolchain z portu
+  ArkSzeptu: Mudlet 5.0.1, Lua 5.1.5, native-XML package.preload).
+- Panel kolorow na sprawdzonym wzorcu Geyser z
+  `arkadia-mudlet-pasek_czas` (sekcja PALETA KOLOROW) + komenda hex.
+- Release przez packages.mudlet.org na rozkaz.
 
-## Punkty otwarte (przeniesione z USTALENIA pkt 8)
+## Etap 5 - zamkniecie
 
-1. Znacznik trybu haslowego: `w ArkSylab (haslo):` (rekomendacja)
-   czy rozroznienie wylacznie kolorem?
-2. Marker `[ArkSylab?]` po nieudanej probie: domyslnie wylaczony
-   (rekomendacja) - potwierdzic.
-3. Trwalosc hasla: pamiec sesji (rekomendacja) - potwierdzic.
-4. Losowy przyslowek w ppowiedz (slot [jak]): kosmetyka na etap 2.
+Weryfikacja w grze na trzech klientach (w tym interop miedzy klientami),
+tag v1.0.0 rdzenia, wydania 1.0.0 klientow.
 
-## Ryzyka zapisane
+## Punkty otwarte (do decyzji - USTALENIA pkt 8)
 
-- Tryb otwarty = jawny tekst; dokumentacja musi to krzyczec.
-- Brak PFS; wyciek hasla = cala historia.
-- Kanaly publiczne sa IC: dlugie wiadomosci = spam; limit dlugosci
-  i notka w README.
-- Administrator gry widzi FAKT rozmowy w dialekcie niezależnie od
-  formatu; kamuflaz ogranicza sie do wygladu na pierwszy rzut oka.
+1. Znacznik `(haslo)` w tekscie vs sam kolor (rekomendacja: tekst).
+2. Marker `[ArkSylab?]` po nieudanym dekodowaniu (rekomendacja: czysta
+   linia).
+3. Trwalosc hasla = pamiec sesji (do potwierdzenia).
+4. Losowy przyslowek w ppowiedz - etap 2/3 jako kosmetyka.
+
+## Ryzyka
+
+- Rozjazd implementacji JS/Lua na granicy bajtow - tlumi go pinowanie
+  wektorow i guard testy w kazdym repo klienta.
+- Zmiennosc formatow linii w grze - tlumiona detekcja przez sume tabel
+  i twarda walidacja CRC/tag; linia niepasujaca zostaje nietknieta.
