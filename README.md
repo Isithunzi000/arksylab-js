@@ -30,9 +30,6 @@ character race (GMCP `Char.Info`). Two modes:
 - **keyed** (`ash <command> ...`) - ChaCha20-Poly1305 with a key derived
   from a shared passphrase; the syllables are armor for the ciphertext.
 
-Telepathy stays exclusively in ArkSzept's domain - ArkSylab does not
-touch it.
-
 ## Packages
 
 | Package | Contents |
@@ -58,7 +55,6 @@ of truth for every client port.
   (modules, race codes, connection notes)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - repositories, vendor
   model, publication chains
-- [docs/STAGE-PLAN.md](docs/STAGE-PLAN.md) - work stages and open points
 
 ## License
 
