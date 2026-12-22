@@ -136,3 +136,30 @@ ash <komenda mowienia> <tresc>    kodowanie haslowe
    `[ArkSylab?]` domyslnie wylaczony?
 3. Trwalosc hasla: potwierdzic pamiec sesji jako jedyny wariant.
 4. Losowy przyslowek w ppowiedz (slot `[jak]`) jako kosmetyka: etap 2.
+
+## 9. Kolory wyswietlania (zatwierdzone 2026-12-22)
+
+- Rozroznianie trybu NIGDY nie opiera sie wylacznie na kolorze - tekstowy
+  znacznik `w ArkSylab:` / `w ArkSylab (haslo):` pozostaje warstwa
+  obowiazkowa (pkt 8.1 dalej otwarty).
+- Kolory domyslne: otwarty `#35c4ff` (jasny cyjan), haslowy `#b48cff`
+  (lawenda). Unikamy czerwieni/zieleni/zolci - zajete przez UI walki,
+  HP i zloto. Jedna para na start; motyw jasny dopiero na zadanie.
+- Zapis: dwa hexy per postac (Dargoth: api.storage.character; www i
+  Mudlet: odpowiedniki), format wspolny dla wszystkich klientow.
+
+### Projekt okna /arksylab kolory
+
+- Dargoth i www: natywny picker `<input type="color">` + pole hex
+  (obie drogi edycji), podglad na zywo dwoch przykladowych linii
+  (syntetyczne tresci, bez danych z logow), reset do domyslnej pary.
+  Walidacja `#rrggbb`; zly format = blokada zapisu.
+- Mudlet: panel Geyser na sprawdzonym wzorcu z
+  `Isithunzi000/arkadia-mudlet-pasek_czas` (sekcja PALETA KOLOROW):
+  24 probki (w tym oba kolory domyslne), podglad dwoch linii, cel
+  przeplczany "otwarty"/"haslo", suwak alfa schowany (tekst zawsze
+  kryjacy). Obok komenda hex: `/arksylab kolory otwarty|haslo #rrggbb`.
+- Wnioski techniczne z paska (do przeniesienia): `setFgColor` na labelu
+  to cichy no-op, kolor tekstu przez wlasnosc `fgColor` ustawiana PRZED
+  echem; widgety budowac leniwie (rejestr nazw odrzuca duplikaty);
+  kontrast tekstu podgladu przez luminancje.
