@@ -1,15 +1,15 @@
 # arksylab-js
 
-**arksylab-js** is the protocol core of ArkSylab — steganographic,
-syllable-based speech camouflage for MUD games — packaged as a universal
+**arksylab-js** is the protocol core of ArkSylab  -  steganographic,
+syllable-based speech camouflage for MUD games  -  packaged as a universal
 JavaScript library. It carries the complete wire protocol (6-bit syllabic
 encoding, six racial dialect tables, optional ChaCha20-Poly1305 keyed
 mode, speaking-line detection and decoding) with zero dependencies, as
 pure ESM for Node.js >= 18 and modern browsers.
 
 The package is host-agnostic: it ships with a ready-made profile for the
-MUD Arkadia — a Polish-speaking game, so carrier commands, speaking-line
-shapes and marker strings are Polish domain constants — and adapts to
+MUD Arkadia  -  a Polish-speaking game, so carrier commands, speaking-line
+shapes and marker strings are Polish domain constants  -  and adapts to
 any other game through a host profile (carrier commands, line patterns,
 marker strings, per-carrier limits). Frame constants (markers, syllable
 tables, frame layout) are a fixed interoperability contract between
@@ -21,7 +21,7 @@ The content of speaking commands (`szepnij`, `powiedz`, `ppowiedz`,
 `krzyknij`, `pkrzyknij`) is converted into a syllable stream that reads
 like a foreign in-game language (fantasy flavor), and the plugin on the
 receiver's side decodes it back into plain text. Six racial dialects
-(`ludzki`, `elfi`, `gnomi`, `krasnoludzki`, `polelfi`, `ogrzy`) — by
+(`ludzki`, `elfi`, `gnomi`, `krasnoludzki`, `polelfi`, `ogrzy`)  -  by
 default the dialect is picked automatically from the character race
 (GMCP `Char.Info`). Two modes:
 
