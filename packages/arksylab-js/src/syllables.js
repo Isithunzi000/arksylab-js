@@ -2,7 +2,15 @@
 // bytes <-> syllable-stream packing (4 syllables = 3 bytes, one space
 // per group; SPEC-FRAME sec. 3).
 
+import { DIALECTS_DATA } from './dialects-data.js';
+
 export const PADDING_INDEX = 63;
+
+// The dialect tables bundled inside the npm package, so an installed
+// package works out of the box without fetching vectors/dialects.json.
+export function loadDefaultDialects() {
+  return loadDialects(DIALECTS_DATA);
+}
 
 export function loadDialects(raw /* parsed vectors/dialects.json */) {
   const byKey = new Map();
