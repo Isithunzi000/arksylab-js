@@ -25,7 +25,13 @@ test('package metadata matches the published sibling libraries convention', () =
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.repository?.type, 'git');
   assert.match(pkg.repository?.url ?? '', /github\.com\/Isithunzi000\/arksylab-js/);
-  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length >= 5);
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length >= 10);
+  for (const kw of [
+    'arkadia', 'mud', 'mudlet', 'dargoth', 'www', 'camouflage',
+    'steganography', 'encryption', 'syllable', 'syllables', 'speech',
+  ]) {
+    assert.ok(pkg.keywords.includes(kw), `missing keyword ${kw}`);
+  }
   assert.match(pkg.description, /Zero dependencies.*ESM.*Node >= 18/);
 });
 

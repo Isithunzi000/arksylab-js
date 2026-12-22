@@ -33,16 +33,23 @@
   "keywords": [
     "arkadia",
     "arksylab",
-    "mud",
-    "mud-client",
-    "dargoth",
-    "mudlet",
     "arkadia-mud",
+    "mud",
+    "mudlet",
+    "dargoth",
+    "www",
+    "mud-client",
+    "camouflage",
     "steganography",
-    "speech",
+    "encryption",
+    "syllable",
     "syllables",
+    "speech",
     "chacha20-poly1305",
     "scrypt",
-    "gmcp"
+    "gmcp",
+    "whisper",
+    "say",
+    "language"
   ]
 }
