@@ -50,7 +50,7 @@ in the repository root. The golden vectors consumed by the ports:
 
 ## API
 
-The eight dialect tables are bundled inside the npm package — an
+The eight dialect tables are bundled inside the npm package -- an
 installed `arksylab-js` works out of the box with no external files:
 
 ```js
@@ -88,7 +88,7 @@ defaults, overridable) for any other MUD.
 
 Eight tables of 64 CV syllables (bundled in the package via
 `loadDefaultDialects()`, generated from `vectors/dialects.json` in the
-repository root — the cross-language source of truth; CI and tests
+repository root -- the cross-language source of truth; CI and tests
 enforce sync with `src/dialects-data.js`):
 
 | ID | key      | Arkadia race (GMCP) |
