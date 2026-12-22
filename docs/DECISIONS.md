@@ -121,9 +121,9 @@ ash <speaking command> <content>    keyed encoding
   refusal with a message. No guessing.
 - The encoding dialect = the dialect configured for the character
   (sec. 2); the ID travels in the frame header (SPEC-FRAME sec. 2).
-- Length limit: about 1175 chars of plaintext in keyed mode, about 1200
-  in open mode, per one game line. Above that = refusal with a message.
-  Multi-line variant: none (v1 decision).
+- Length limit: exact UTF-8 byte budgets from SPEC-FRAME 0.4 (open
+  1241 bytes, keyed 1214 bytes content). Above that = refusal with a
+  message. Multi-line variant: none (v1 decision).
 - Send validation lives in the library (`src/sendcheck.js`): carrier
   check, passphrase requirement, exact byte-limit check (exact numbers
   in SPEC-FRAME), refusal = machine code from the frozen `SEND_ERRORS`
@@ -136,6 +136,12 @@ ash <speaking command> <content>    keyed encoding
   content:
   - open mode: `X mowi: w ArkSylab: <content>`
   - keyed mode: `X mowi: w ArkSylab (haslo): <content>`
+  English markers (generic profile): `in Sylab: <content>` and
+  `in Sylab (pass): <content>` - the `(haslo)`/`(pass)` marker ALWAYS
+  stays in text alongside the mode color (owner decision 2026-12-22:
+  never color-only; only the receiver who decoded the message sees
+  the marker at all, because a failed decode leaves the line
+  untouched).
 - Colors: prefix in the default color, marker and content in the mode
   color (`/arksylab kolory`).
 - Own echo identically, e.g. `Szepczesz do X: w ArkSylab (haslo): <content>`.
@@ -204,8 +210,9 @@ ash <speaking command> <content>    keyed encoding
 
 ## 8. Open points
 
-1. Keyed-mode marker: `w ArkSylab (haslo):` (recommended) or plain
-   `w ArkSylab:` with color-only distinction?
+All design points closed. Remaining items are implementation stages in
+the client repositories (adapters) and the end-of-project tag `v1.0.0`
+for the library after stage 4.
 
 ## 9. Display colors (approved 2026-12-22)
 
