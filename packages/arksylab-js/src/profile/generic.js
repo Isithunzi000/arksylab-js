@@ -10,7 +10,7 @@ export function createGenericProfile(overrides = {}) {
     sendPrefixes: Object.freeze({ open: 'as', keyed: 'ash' }),
     markers: Object.freeze({
       open: 'in Sylab:',
-      keyed: 'in Sylab (key):',
+      keyed: 'in Sylab (pass):',
     }),
     raceToDialectKey: Object.freeze({}),
     fallbackDialectKey: 'human',
