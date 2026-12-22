@@ -38,12 +38,20 @@ Enabled via `IAC DO 201`; the server answers `IAC WILL 201` and pushes:
 
 - **Verified:** `Char.Info.race` = `"gnom"` for a gnomish character.
   Short lowercase code, not a Polish noun phrase, not "gnome".
-- Exactly one race value is verified. Other race codes are NOT guessed
-  here; the Arkadia profile maps observed codes only and falls back to
-  `ludzki` for anything unknown. Remaining codes to be verified in-game
-  per race as characters become available (the `kto` command display
-  suggests codes like `elf`, `krasnolud`, `halfling`, `polelf` - hints,
-  NOT verified GMCP values).
+- **Verified values: `gnom` (live session) and `czlowiek`** (fixture in
+  the Dargoth client's own e2e suite, `Delwing/arkadia-web-client-extension`,
+  `e2e/character-plaque.spec.ts`). The convention is Polish ASCII lowercase
+  codes, so `ludzki` maps from `czlowiek`.
+- Source check 2026-12-22: the Dargoth client has **no race dictionary** -
+  the character plaque (`src/shared/dom/charPlaque.ts`) renders
+  `capitalize(info.race)` as-is, no pattern of all races anywhere in the
+  client; `tjurczyk/arkadia` Mudlet scripts hold no race mapping either
+  (their GMCP updater handles `char.state` only). The mapping table is
+  ours to maintain.
+- Other race codes are NOT guessed in this repo; the Arkadia profile maps
+  verified codes only and falls back to `ludzki` for anything unknown
+  (unverified hints from the `kto` display: `elf`, `krasnolud`,
+  `halfling`, `polelf`, `ogr`, `mutant`).
 
 ## Implications for the Arkadia profile
 
