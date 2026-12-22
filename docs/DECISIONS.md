@@ -201,6 +201,19 @@ ash <speaking command> <content>    keyed encoding
   decode it, it does not") - owner decision 2026-12-22: never any
   `[ArkSylab?]` marker, never any hint, no switch for one. A clean line
   stays a clean line.
+- **Display safety - decoded content is untrusted input:** in open
+  mode anyone can encode arbitrary text (including `<script>` or
+  `<img onerror=...>` and quotes) with a valid CRC-8 and no
+  passphrase; keyed content also comes from peers. Adapters render
+  decoded `content`, `line` and `prefix` strictly as text. In HTML
+  clients (Dargoth, browser client) build DOM text nodes or assign
+  `textContent` (if a string-based HTML API is unavoidable, apply
+  full entity escaping of `&`, `<`, `>`, `"`, `'`), never `innerHTML`,
+  `outerHTML` or `insertAdjacentHTML` with decoded strings. Decoded
+  strings never go into event-handler attributes, `href`/`src` URLs
+  or script/style blocks. In Mudlet (Lua) render literal text with
+  no color-tag or markup parsing of the decoded string. This rule
+  applies to both open and keyed decodes and is not configurable.
 
 ## 5. Cryptographic model and dialects
 

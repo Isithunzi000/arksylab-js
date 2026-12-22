@@ -53,6 +53,11 @@ untouched.
 - Line input must be plain text without ANSI sequences; pass strings
   stripped of ANSI to `processLine` (stripping changes nothing else -
   autocorrect capitalization and the trailing dot are normalized).
+- Display safety (adapter invariant, DECISIONS sec. 4): decoded
+  content is untrusted input - anyone in open mode can encode HTML
+  tags and quotes with a valid CRC-8 and no passphrase. Render
+  `content`, `line` and `prefix` as DOM text nodes / `textContent`,
+  never `innerHTML` (or tag-parsing helpers in Mudlet).
 - Host conventions: `profile.locale` (`pl` for Arkadia, `en` otherwise)
   selects the catalog locale; passphrases are stored by the adapter
   per character in durable storage, never generated or held in memory
@@ -84,6 +89,8 @@ const { wire: keyedWire } = codec.encodeForSend('tajne', { mode: 'keyed', dialec
 
 // receiving
 const res = codec.processLine(`Woznica mowi do ciebie: ${wire}`, { key });
+// SECURITY: res.content / res.line are untrusted text from peers - insert ONLY
+// via textContent / DOM text nodes (never innerHTML) so embedded markup never runs.
 // -> { matched: true, line: 'Woznica mowi do ciebie: w ArkSylab: czesc', content: 'czesc', ... }
 // or { matched: false } - the line stays untouched
 ```

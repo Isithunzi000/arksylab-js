@@ -78,7 +78,9 @@ czesc` middles and long parenthesized subject descriptions. Wider caps
 plus `\b` recover them with zero false-positive decodes. Adapter note:
 some speaking lines carry the client CSS class `other` rather than
 `comm`, so adapters must pass text to the codec independent of CSS
-class.
+class. Decoded content is untrusted input: adapters insert `content`
+as DOM text nodes / `textContent`, never `innerHTML` (and render literal
+text in Mudlet) - see DECISIONS sec. 4.
 
 ## 5. Mandatory golden fixtures for tests
 

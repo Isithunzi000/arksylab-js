@@ -66,4 +66,8 @@ SPEC-FRAME.
 - Red->green: the RED proof is produced locally, never by CI; CI only
   confirms.
 - Commit messages ASCII, short, no slang.
+- Adapter display safety: decoded content is untrusted input - client
+  adapters render `content` / `line` as DOM text nodes or `textContent`
+  in HTML clients, never `innerHTML` (and literal text without tag
+  parsing in Mudlet). Normative rule: DECISIONS sec. 4.
 

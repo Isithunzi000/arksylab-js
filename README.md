@@ -56,6 +56,16 @@ of truth for every client port.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - repositories, vendor
   model, publication chains
 
+## Adapter safety
+
+Decoded text from remote players is untrusted input: in open mode
+anyone can encode arbitrary characters (including HTML tags and
+quotes) with a valid checksum and no passphrase. Client adapters
+render `content`, `line` and `prefix` strictly as text - DOM text
+nodes or `textContent` in HTML clients, never `innerHTML` (and never
+markup interpreters in Mudlet). Normative details: section 4 of
+[docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## License
 
 MIT (c) Isithunzi, see [LICENSE](LICENSE).
