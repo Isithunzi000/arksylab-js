@@ -50,22 +50,31 @@ in the repository root. The golden vectors consumed by the ports:
 
 ## API
 
-```js
-import { createCodec, loadDialects, arkadiaProfile } from 'arksylab-js';
-import dialectsJson from 'arksylab-js/vectors' assert { type: 'json' }; // or read the file
+The eight dialect tables are bundled inside the npm package — an
+installed `arksylab-js` works out of the box with no external files:
 
-const tables = loadDialects(dialectsJson);
-const codec = createCodec({ tables, profile: arkadiaProfile });
+```js
+import {
+  createCodec, loadDefaultDialects, arkadiaProfile, deriveKey,
+} from 'arksylab-js';
+
+const codec = createCodec({ tables: loadDefaultDialects(), profile: arkadiaProfile });
+// keyed mode: derive the key once per passphrase and keep the bytes in memory
+// (deriveKey runs scrypt - do NOT run it on every message)
+const key = deriveKey('shared passphrase');
 
 // sending
 const { wire } = codec.encodeForSend('czesc', { mode: 'open', dialectId: 0 });
 // -> the syllable stream to place after the carrier command
+const { wire: keyedWire } = codec.encodeForSend('tajne', { mode: 'keyed', dialectId: 1, key });
 
 // receiving
-const res = codec.processLine('Woznica mowi do ciebie: <wire>', { key });
-// -> { matched: true, line: 'Woznica mowi do ciebie: w ArkSylab: czesc', ... }
+const res = codec.processLine(`Woznica mowi do ciebie: ${wire}`, { key });
+// -> { matched: true, line: 'Woznica mowi do ciebie: w ArkSylab: czesc', content: 'czesc', ... }
 // or { matched: false } - the line stays untouched
 ```
+
+Custom or externally loaded tables still work through `loadDialects(raw)`.
 
 Lower-level modules are exported for adapters that need pieces:
 `crypto.js` (sha256, hmac, scrypt, chacha20-poly1305), `frame.js`
@@ -77,7 +86,10 @@ defaults, overridable) for any other MUD.
 
 ## Dialects
 
-Eight tables of 64 CV syllables (`vectors/dialects.json`):
+Eight tables of 64 CV syllables (bundled in the package via
+`loadDefaultDialects()`, generated from `vectors/dialects.json` in the
+repository root — the cross-language source of truth; CI and tests
+enforce sync with `src/dialects-data.js`):
 
 | ID | key      | Arkadia race (GMCP) |
 |----|----------|---------------------|
