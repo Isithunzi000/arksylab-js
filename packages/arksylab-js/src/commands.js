@@ -1,0 +1,65 @@
+// commands.js - the /arksylab subcommand vocabulary and the colors
+// argument parser. Both locales are always accepted (a player may mix
+// languages); the UI locale only decides which form help displays.
+// Machine results only: opening a picker is the adapter's job, the
+// library says which action the input asked for.
+
+export const COMMAND_NAMES = Object.freeze({
+  en: Object.freeze({
+    pass: 'pass',
+    passReset: 'reset',
+    dialect: 'dialect',
+    colors: 'colors',
+    colorsOpen: 'open',
+    colorsKeyed: 'keyed',
+    colorsReset: 'reset',
+    status: 'status',
+    help: 'help',
+  }),
+  pl: Object.freeze({
+    pass: 'haslo',
+    passReset: 'reset',
+    dialect: 'dialect',
+    colors: 'kolory',
+    colorsOpen: 'otwarte',
+    colorsKeyed: 'haslowe',
+    colorsReset: 'reset',
+    status: 'status',
+    help: 'pomoc',
+  }),
+});
+
+export function commandName(key, locale) {
+  const table = locale === 'pl' ? COMMAND_NAMES.pl : COMMAND_NAMES.en;
+  const name = table[key];
+  if (name === undefined) throw new Error(`unknown command key: ${key}`);
+  return name;
+}
+
+export function matchCommand(key, token) {
+  const t = String(token).toLowerCase();
+  return COMMAND_NAMES.en[key] === t || COMMAND_NAMES.pl[key] === t;
+}
+
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
+// Parses the tokens after `/arksylab colors`. No hex argument means the
+// adapter opens the native color picker; a valid hex sets the color
+// directly. Results are plain data for the adapter to act on.
+export function parseColorsArgs(tokens) {
+  const args = tokens.map((t) => String(t));
+  if (args.length === 0) return { action: 'list' };
+  const [scopeToken, hex] = args;
+  if (matchCommand('colorsReset', scopeToken)) return { action: 'reset' };
+  let scope = null;
+  if (matchCommand('colorsOpen', scopeToken)) scope = 'open';
+  if (matchCommand('colorsKeyed', scopeToken)) scope = 'keyed';
+  if (scope === null) {
+    return { action: 'error', code: 'UNKNOWN_COLOR_SCOPE', token: scopeToken };
+  }
+  if (hex === undefined) return { action: 'picker', scope };
+  if (!HEX_RE.test(hex)) {
+    return { action: 'error', code: 'BAD_COLOR_HEX', color: hex };
+  }
+  return { action: 'set', scope, hex: hex.toLowerCase() };
+}
