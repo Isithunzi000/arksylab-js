@@ -66,6 +66,32 @@ export const MESSAGES = {
       'Keyed mode needs a passphrase: /arksylab pass <pass>',
     'status.line':
       'Passphrase: {passState}; dialect: {dialect}; colors: open {open}, keyed {keyed}',
+    'width.applied':
+      'Screen width auto: set to {value} for single-line decoding (original {original} saved). {cmd} {sub} reset restores it; manual changes are not reverted.',
+    'width.already':
+      'Screen width is already {value}; auto mode active (original {original} saved).',
+    'width.external':
+      'Screen width changed outside ArkSylab to {value}. ArkSylab will not revert it this session. {cmd} {sub} auto enables auto again; {cmd} {sub} reset restores original ({original}).',
+    'width.restored':
+      'Original screen width restored: {value}. Width management is now off for this character.',
+    'width.noOriginal':
+      'No original screen width saved. Width management is now off; game width left unchanged.',
+    'width.readFailed':
+      'Could not read current screen width via GMCP; game width left unchanged. Retry the auto command to try again.',
+    'width.unavailable':
+      'Screen width management is not supported by this profile.',
+    'width.status':
+      'Screen width - mode: {mode}; current: {current}; saved original: {original}',
+    'width.modeAuto': 'auto (managed)',
+    'width.modeOff': 'off (manual)',
+    'width.wrapWarn':
+      'Warning: screen width other than 0 can wrap lines - ArkSylab may not work correctly. Set width to 0 for reliable decoding.',
+    'help.width':
+      'Screen width:\n' +
+      '  {cmd} {sub}                 screen width status\n' +
+      '  {cmd} {sub} auto           set screen width to {autoValue} (default) so speech lines do not wrap\n' +
+      '  {cmd} {sub} reset          restore original screen width and turn width management off\n' +
+      '  Note: auto disables word wrapping of all game text. Manual width changes are respected and reported.',
   },
   pl: {
     'help.short':
@@ -123,6 +149,32 @@ export const MESSAGES = {
       'Tryb haslowy wymaga hasla: /arksylab haslo <haslo>',
     'status.line':
       'Haslo: {passState}; dialekt: {dialect}; kolory: jawny {open}, haslowy {keyed}',
+    'width.applied':
+      'Szerokosc ekranu auto: ustawiono {value} dla wypowiedzi w jednej linii (oryginal {original} zapisany). {cmd} {sub} reset przywraca oryginal; recznych zmian nie cofam.',
+    'width.already':
+      'Szerokosc ekranu jest juz {value}; tryb auto aktywny (oryginal {original} zapisany).',
+    'width.external':
+      'Szerokosc ekranu zmieniona poza ArkSylab na {value}. ArkSylab nie cofnie jej w tej sesji. {cmd} {sub} auto wlacza ponownie auto; {cmd} {sub} reset przywraca oryginal ({original}).',
+    'width.restored':
+      'Przywrocono oryginalna szerokosc ekranu: {value}. Zarzadzanie szerokoscia jest wylaczone dla tej postaci.',
+    'width.noOriginal':
+      'Brak zapisanego oryginalu szerokosci. Zarzadzanie szerokoscia wylaczone; szerokosc w grze bez zmian.',
+    'width.readFailed':
+      'Nie udalo sie odczytac biezacej szerokosci przez GMCP; szerokosc w grze bez zmian. Sprobuj ponownie komenda auto.',
+    'width.unavailable':
+      'Zarzadzanie szerokoscia ekranu nie jest obslugiwane w tym profilu.',
+    'width.status':
+      'Szerokosc ekranu - tryb: {mode}; biezaca: {current}; zapisany oryginal: {original}',
+    'width.modeAuto': 'auto (zarzadzane)',
+    'width.modeOff': 'off (reczne)',
+    'width.wrapWarn':
+      'Ostrzezenie: szerokosc inna niz 0 moze lamac linie - ArkSylab moze nie dzialac poprawnie. Ustaw szerokosc 0.',
+    'help.width':
+      'Szerokosc ekranu:\n' +
+      '  {cmd} {sub}                 stan szerokosci ekranu\n' +
+      '  {cmd} {sub} auto           ustawia szerokosc {autoValue} (domyslnie), zeby wypowiedzi nie byly lamane\n' +
+      '  {cmd} {sub} reset          przywraca oryginalna szerokosc i wylacza zarzadzanie szerokoscia\n' +
+      '  Uwaga: auto wylacza zawijanie calego tekstu gry. Reczne zmiany szerokosci sa respektowane i sygnalizowane.',
   },
 };
 

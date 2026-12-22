@@ -33,7 +33,8 @@ form help and messages display. The vocabulary lives in the library
 /arksylab colors open|keyed    (pl: otwarte|haslowe)  opens the NATIVE color picker
 /arksylab colors open|keyed <#rrggbb>      sets the color directly (hex fallback)
 /arksylab colors reset         (pl: kolory reset)  back to the defaults
-/arksylab status               state: passphrase, dialect, colors, stats
+/arksylab width auto|reset     (pl: szerokosc auto|reset)  screen width auto (default) or restore original
+/arksylab status               state: passphrase, dialect, colors, width (if configured)
 /arksylab help                 (pl: pomoc)  full help
 ```
 
@@ -76,6 +77,54 @@ form help and messages display. The vocabulary lives in the library
   simple model).
 - Unknown color/dialect name = error message + list of valid ones.
 - Unknown `/arksylab ...` command = short help is printed.
+- Screen width management (`profile.widthControl`, `src/width.js`,
+  owner decision 2026-12-22): on Arkadia the server wraps speech lines
+  longer than `szerokosc` across multiple physical lines (verified live:
+  widths 40/80/100/150 split even ~150-char wires), which breaks
+  single-line decoding. Instead of multi-line reassembly, the plugin
+  manages the game option via a pure state machine (`createWidthState`,
+  `reduceWidth`, `renderWidthNotice`; zero I/O in the library).
+  - `profile.widthControl` is either `null` or a frozen object
+    `{ gmcpPackage, field, request, setCommand, autoValue }` validated by
+    `validateWidthControl` (`setCommand` must contain `{value}`). Arkadia
+    profile: `char.options`, `screen_width`, `char.options` request,
+    `opcje szerokosc {value}`, `autoValue: 0`. Generic profile defaults to
+    `null`: width section is hidden from help, and `/arksylab width` (or
+    `szerokosc`) answers with `width.unavailable` in the profile locale.
+    All width messages exist in EN and PL from 1.1.0.
+  - `auto` is the default per-character mode: after reading the current
+    width via GMCP it sets `autoValue` once per session (and on explicit
+    `width auto`). Never blind-set when the current width is unknown:
+    initial GMCP read retries once on timeout (~2 s, adapter timer),
+    then reports `width.readFailed` with the wrap warning and leaves the
+    game option unchanged.
+  - Durable per-character storage holds `{ mode, originalWidth }` only
+    (`mode: 'auto' | 'off'`, default `'auto'`; `originalWidth` integer or
+    `null`). `originalWidth` is written ONLY while it is `null` - never
+    overwritten by a later session's current `0` when the previous
+    session ended without `reset`. A single `persist` effect is emitted
+    first (before `send-command`) whenever either durable field changes.
+  - Manual changes win within a session: `auto` never reverts a manual
+    width change made after its initial application, and emits a
+    localized notice (`width.external`) on every genuine external width
+    change (own GMCP echoes of plugin commands and unchanged refreshes
+    are ignored; values arriving during an unconfirmed internal set are
+    held until confirmation or set-timeout to avoid false notices).
+  - `reset` persists `mode: 'off'`, restores `originalWidth` if one was
+    saved, clears `originalWidth` to `null` and emits `width.restored`;
+    without a saved original it sends NO game command and emits
+    `width.noOriginal`. In `'off'` mode later manual changes are not
+    nagged. Empty `width` (`szerokosc`) emits `width.status`.
+  - Wrap warning (`width.wrapWarn`): appended whenever the relevant
+    width is non-zero or unknown - on `width.external` (new width != 0),
+    `width.restored` (original != 0), `width.noOriginal` (current != 0 or
+    unknown), `width.status` (current != 0 or unknown), `width.readFailed`
+    (always), plus once per session at startup when `mode === 'off'` and
+    GMCP reports a non-zero width. Never shown for a confirmed width 0.
+  - Help and status: `help.full` and `status.line` are unchanged;
+    `buildHelp(profile, locale)` appends the width section only when
+    `profile.widthControl` is set (unknown subcommand arguments show
+    `buildWidthHelpBlock` for profiles that support it).
 - UI locale is fixed per profile (`profile.locale`): `pl` for the
   Arkadia profile, `en` for the generic profile and other MUDs (owner
   decision 2026-12-22: no language-switch command). The international

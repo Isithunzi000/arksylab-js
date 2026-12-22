@@ -2,6 +2,8 @@
 // commands, Polish marker strings, the GMCP race mapping. These
 // literals are wire constants of the Arkadia deployment (DECISIONS).
 
+import { validateWidthControl } from '../width.js';
+
 export const arkadiaProfile = Object.freeze({
   name: 'arkadia',
 
@@ -51,6 +53,16 @@ export const arkadiaProfile = Object.freeze({
   // and the carriers that accept an optional `[jak]` adverb slot.
   locale: 'pl',
   adverbCarriers: Object.freeze(['ppowiedz', 'pkrzyknij', '"']),
+
+  // screen width management (DECISIONS sec. 2): auto sets `opcje szerokosc 0`
+  // on session start; width != 0 lets the server wrap long speech lines.
+  widthControl: validateWidthControl({
+    gmcpPackage: 'char.options',
+    field: 'screen_width',
+    request: 'char.options',
+    setCommand: 'opcje szerokosc {value}',
+    autoValue: 0,
+  }),
 
   // the plugin command namespace
   command: '/arksylab',

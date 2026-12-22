@@ -13,6 +13,7 @@ export const COMMAND_NAMES = Object.freeze({
     colorsOpen: 'open',
     colorsKeyed: 'keyed',
     colorsReset: 'reset',
+    width: 'width',
     status: 'status',
     help: 'help',
   }),
@@ -24,6 +25,7 @@ export const COMMAND_NAMES = Object.freeze({
     colorsOpen: 'otwarte',
     colorsKeyed: 'haslowe',
     colorsReset: 'reset',
+    width: 'szerokosc',
     status: 'status',
     help: 'pomoc',
   }),
@@ -77,4 +79,15 @@ export function parseColorsArgs(tokens) {
     return { action: 'error', code: 'BAD_COLOR_HEX', color: hex };
   }
   return { action: 'set', scope, hex: hex.toLowerCase() };
+}
+
+// Parses the tokens after `/arksylab width` (`szerokosc`). Both auto and
+// reset spellings are shared by EN and PL; empty input asks for status.
+export function parseWidthArgs(tokens) {
+  const args = tokens.map((t) => String(t));
+  if (args.length === 0) return { action: 'status' };
+  const head = args[0].toLowerCase();
+  if (args.length === 1 && head === 'auto') return { action: 'auto' };
+  if (args.length === 1 && head === 'reset') return { action: 'reset' };
+  return { action: 'error', code: 'UNKNOWN_WIDTH_ARG', token: args.join(' ') };
 }

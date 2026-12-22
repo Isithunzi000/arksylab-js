@@ -67,3 +67,28 @@ Enabled via `IAC DO 201`; the server answers `IAC WILL 201` and pushes:
 - Raw-transport notes (MCCP2, login flow) matter only for custom
   clients; Dargoth/WWW and Mudlet handle telnet negotiation themselves.
 
+## Char.Options and `screen_width` (verified live 2026-12-22)
+
+- Wire package name is lowercase (`char.options`); match GMCP package
+  names case-insensitively (clients may surface `Char.Options`).
+- Sending a GMCP request for `char.options` (`IAC SB GMCP char.options
+  IAC SE`) makes the server send a fresh, full options object (includes
+  `screen_width` and `autocorrect`). A bare game command `opcje szerokosc`
+  without a value prints text (`SZEROKOSC ekranu: ...`) and does NOT push
+  GMCP.
+- Game command `opcje szerokosc <N>` applies immediately, is saved on the
+  character persistently on the server and pushes a GMCP `char.options`
+  update containing ONLY the changed field (for example
+  `{"screen_width":80}` without `autocorrect`). Consequently width logic
+  must react only when the payload has its own `screen_width` property
+  and must not assume other option fields are present.
+- Allowed `screen_width` values on Arkadia (`char.options.info`):
+  `0, 40, 60, 80, 100, 150, 200` (`0` = word wrapping disabled).
+- Live wrapping behavior (whispers to an NPC, restored afterwards):
+  - `szerokosc 0`: no server line splitting observed even for a
+    3756-char speech line (full 1241 B open frame wire).
+  - `szerokosc` 40/80/100/150: server splits speech at spaces into
+    multiple lines (first line with the `Szepczesz do ...:` prefix cut to
+    fit the width, continuation lines without a prefix holding plain
+    syllable words). Wires longer than one wrapped line (for example 148
+    chars at width 80) do not decode through single-line `processLine`.

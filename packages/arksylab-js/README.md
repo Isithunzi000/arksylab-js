@@ -39,6 +39,20 @@ untouched.
   `SEND_ERRORS`, the adapter maps a code to a catalog message.
   `buildSendLine` places a player-typed `adverb` before the recipient,
   only for carriers listed in `profile.adverbCarriers` (never generated).
+- Screen width control (`profile.widthControl`): servers with word
+  wrapping (Arkadia `szerokosc`) split long syllable streams across
+  several lines. For profiles with a non-null `widthControl` (Arkadia
+  ships one; generic defaults to `null`) `src/width.js` provides a pure
+  state machine that sets width `0` in default `auto` mode, stores and
+  restores the original width on `width reset` (`szerokosc reset`),
+  respects and reports manual changes, and attaches an EN/PL warning
+  about line wrapping whenever width is non-zero or unknown. Adapters
+  run the effects (GMCP request, game command, durable per-character
+  storage) and render notices with `renderWidthNotice`. Use `buildHelp`
+  to get localized help including the width section only when enabled.
+- Line input must be plain text without ANSI sequences; pass strings
+  stripped of ANSI to `processLine` (stripping changes nothing else -
+  autocorrect capitalization and the trailing dot are normalized).
 - Host conventions: `profile.locale` (`pl` for Arkadia, `en` otherwise)
   selects the catalog locale; passphrases are stored by the adapter
   per character in durable storage, never generated or held in memory
@@ -75,6 +89,28 @@ const res = codec.processLine(`Woznica mowi do ciebie: ${wire}`, { key });
 ```
 
 Custom or externally loaded tables still work through `loadDialects(raw)`.
+
+Screen width controller (pure state machine, adapter executes effects):
+
+```js
+import {
+  createWidthState, reduceWidth, renderWidthNotice, parseWidthArgs, buildHelp,
+} from 'arksylab-js';
+
+let st = createWidthState(arkadiaProfile, { mode: 'auto', originalWidth: null });
+// after parsing `/arksylab szerokosc auto` (parseWidthArgs gives the action):
+const r = reduceWidth(st, { type: 'command', action: 'auto' });
+st = r.state;
+for (const e of r.effects) {
+  if (e.type === 'persist') { /* save { mode: e.mode, originalWidth: e.originalWidth } per character */ }
+  if (e.type === 'send-command') { /* send e.command to the game */ }
+  if (e.type === 'gmcp-request' && e.package) { /* send GMCP request for e.package, arm timeout */ }
+  if (e.type === 'notify') { /* print renderWidthNotice(e) to the player */ }
+}
+// feed GMCP replies with { type: 'gmcp', package: pkgName, payload } and timer
+// callbacks with { type: 'read-timeout' } / { type: 'set-timeout' }
+const helpText = buildHelp(arkadiaProfile, 'pl');
+```
 
 Lower-level modules are exported for adapters that need pieces:
 `crypto.js` (sha256, hmac, scrypt, chacha20-poly1305), `frame.js`

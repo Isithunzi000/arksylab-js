@@ -3,7 +3,10 @@
 // Frame constants (tables, frame layout) stay identical - they are the
 // interoperability contract; only the host surface differs.
 
+import { validateWidthControl } from '../width.js';
+
 export function createGenericProfile(overrides = {}) {
+  const { widthControl = null, ...rest } = overrides;
   return Object.freeze({
     name: 'generic',
     carrierCommands: Object.freeze(['whisper', 'say', 'psay', 'shout', 'pshout', "'", '"']),
@@ -27,7 +30,9 @@ export function createGenericProfile(overrides = {}) {
     locale: 'en',
     adverbCarriers: Object.freeze(['psay', 'pshout', '"']),
     command: '/arksylab',
-    ...overrides,
+    ...rest,
+    // null by default on unknown hosts: width feature hidden and inert.
+    widthControl: validateWidthControl(widthControl),
   });
 }
 
