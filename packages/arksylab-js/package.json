@@ -1,21 +1,48 @@
 {
   "name": "arksylab-js",
   "version": "0.1.0",
-  "description": "ArkSylab protocol core: syllabic steganographic speech encoding for MUD clients, open and keyed (ChaCha20-Poly1305) modes, eight racial dialect tables, speaking-line detection.",
+  "description": "ArkSylab protocol core: syllabic steganographic speech encoding for MUD games, open and keyed (ChaCha20-Poly1305) modes, eight racial dialect tables bundled in the package, speaking-line detection, EN/PL message catalog. Zero dependencies, ESM, Node >= 18 and browsers. Host-agnostic via profiles, ships with an Arkadia profile.",
+  "author": "Isithunzi000",
+  "license": "MIT",
   "type": "module",
-  "main": "src/index.js",
+  "sideEffects": false,
+  "main": "./src/index.js",
   "exports": {
     ".": "./src/index.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
     "./profile/arkadia": "./src/profile/arkadia.js",
     "./profile/generic": "./src/profile/generic.js"
   },
   "files": [
-    "src",
+    "src/",
+    "LICENSE",
     "README.md"
   ],
-  "license": "MIT",
-  "sideEffects": false,
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "node --test test/*.test.mjs"
+  },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Isithunzi000/arksylab-js"
+  },
+  "keywords": [
+    "arkadia",
+    "arksylab",
+    "mud",
+    "mud-client",
+    "dargoth",
+    "mudlet",
+    "arkadia-mud",
+    "steganography",
+    "speech",
+    "syllables",
+    "chacha20-poly1305",
+    "scrypt",
+    "gmcp"
+  ]
 }
