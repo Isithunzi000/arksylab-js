@@ -43,6 +43,21 @@ export function matchCommand(key, token) {
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
+// Wire bytes for a plain GMCP request (no body): IAC SB GMCP <pkg> IAC SE.
+// Verified online against Arkadia 2026-12-22: the server answers a
+// char.info request even when the game command `stan` does not resend it.
+export function buildGmcpRequest(packageName) {
+  if (typeof packageName !== 'string' || packageName.trim() === '') {
+    throw new Error('empty gmcp package name');
+  }
+  const payload = new TextEncoder().encode(packageName);
+  const out = new Uint8Array(3 + payload.length + 2);
+  out[0] = 255; out[1] = 250; out[2] = 201;
+  out.set(payload, 3);
+  out[out.length - 2] = 255; out[out.length - 1] = 240;
+  return out;
+}
+
 // Parses the tokens after `/arksylab colors`. No hex argument means the
 // adapter opens the native color picker; a valid hex sets the color
 // directly. Results are plain data for the adapter to act on.

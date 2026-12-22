@@ -42,6 +42,8 @@ export const MESSAGES = {
       'Dialect set to {dialect}.',
     'dialect.auto':
       'Dialect follows the character race: {dialect}.',
+    'dialect.fallback':
+      'Auto dialect unavailable; fallback: {dialect}.',
     'error.unknownDialect':
       'Unknown dialect. Valid: {valid}',
     'colors.list':
@@ -97,6 +99,8 @@ export const MESSAGES = {
       'Ustawiono dialekt: {dialect}.',
     'dialect.auto':
       'Dialekt z rasy postaci: {dialect}.',
+    'dialect.fallback':
+      'Auto dialekt niedostepne; fallback: {dialect}.',
     'error.unknownDialect':
       'Nieznany dialekt. Dostepne: {valid}',
     'colors.list':

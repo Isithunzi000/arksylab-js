@@ -21,6 +21,9 @@ export function createGenericProfile(overrides = {}) {
     }),
     defaultColors: Object.freeze({ open: '#35c4ff', keyed: '#b48cff' }),
     maxWireChars: 3736,
+    // How `dialect auto` learns the character race; a MUD without a
+    // gmcp char info reply overrides this (game command, gag, none).
+    charInfoSource: Object.freeze({ type: 'gmcp', request: 'char.info' }),
     command: '/arksylab',
     ...overrides,
   });

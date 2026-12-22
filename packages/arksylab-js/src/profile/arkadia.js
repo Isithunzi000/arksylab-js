@@ -43,6 +43,10 @@ export const arkadiaProfile = Object.freeze({
 
   // per-line capacity (SPEC-FRAME sec. 5)
   maxWireChars: 3736,
+  // How `dialect auto` learns the character race: send a GMCP request
+  // and read the race from the char.info reply (verified online that
+  // the game command `stan` does NOT resend char.info).
+  charInfoSource: Object.freeze({ type: 'gmcp', request: 'char.info' }),
 
   // the plugin command namespace
   command: '/arksylab',
