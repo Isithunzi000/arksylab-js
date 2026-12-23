@@ -97,11 +97,11 @@ const { wire: keyedWire } = codec.encodeForSend('tajne', { mode: 'keyed', dialec
 const res = codec.processLine(`Woznica mowi do ciebie: ${wire}`, { key });
 // SECURITY: res.content / res.line are untrusted text from peers - insert ONLY
 // via textContent / DOM text nodes (never innerHTML) so embedded markup never runs.
-// -> { matched: true, line: 'Woznica mowi do ciebie: w ArkSylab: czesc', content: 'czesc', ... }
+// -> { matched: true, line: 'Woznica mowi do ciebie: w ArkSylab dialekt czlowiek: czesc', content: 'czesc', ... }
 // or { matched: false } - the line stays untouched
 ```
 
-Custom or externally loaded tables still work through `loadDialects(raw)`.
+Custom or externally loaded tables still work through `loadDialects(raw)`. `buildSpeechMarker(profile, mode, dialectId, tables)` returns the dialect marker used by `processLine` (adapters use it for fail-closed verification). For the local raw speech preview command, `parseEchoArgs(tokens)` parses `[]` -> `status`, `on`/`off` -> `set` and anything else -> `error` (`UNKNOWN_ECHO_ARG`); `buildHelp` includes the `/arksylab echo` help lines. Showing the raw server line before the decoded line (two lines instead of one) is an opt-in adapter behavior controlled per character by `/arksylab echo on` (default `off`).
 
 Send-side validation and alias expansion (what an adapter does with `as`/`ash`):
 
@@ -187,4 +187,4 @@ the winner.
 
 - Zero sensitive data, zero profanity (enforced by repository tests).
 - Content maintained at a safe-to-publish standard; MIT license.
-- Current package version: 1.1.2. Version 1.0.0 established this engine as stable and independent of client adapter stages.
+- Current package version: 1.2.0. Version 1.0.0 established this engine as stable and independent of client adapter stages.

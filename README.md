@@ -43,9 +43,9 @@ also expects the target `<komu>` in the dative case (see
 
 | Package | Contents |
 |---|---|
-| [`arksylab-js`](packages/arksylab-js/README.md) | Protocol core: syllabic encoding, the frame (open/keyed modes), ChaCha20-Poly1305 + scrypt, line detection, the codec facade, host profiles, the `en`/`pl` message catalog, the bilingual `/arksylab` command vocabulary, send validation helpers, screen-width auto/reset state machine (`widthControl`). Usage examples and the dialect table. |
+| [`arksylab-js`](packages/arksylab-js/README.md) | Protocol core: syllabic encoding, the frame (open/keyed modes), ChaCha20-Poly1305 + scrypt, line detection, the codec facade, host profiles, the `en`/`pl` message catalog, the bilingual `/arksylab` command vocabulary, send validation helpers, screen-width auto/reset state machine (`widthControl`), dialect-aware display markers (`buildSpeechMarker`) and raw speech preview argument parsing (`parseEchoArgs`). Usage examples and the dialect table. |
 
-Current package version: 1.1.2.
+Current package version: 1.2.0.
 
 This repository is an npm workspaces monorepo; the syllable tables and
 the golden cross-language vectors live in `vectors/` and are the source

@@ -80,7 +80,7 @@ test('processLine: foreign open line is replaced, prefix preserved', () => {
   const line = `Woznica mowi do ciebie: ${wire}`;
   const res = codec.processLine(line, {});
   assert.ok(res.matched);
-  assert.equal(res.line, 'Woznica mowi do ciebie: w ArkSylab: spelnione zadanie');
+  assert.equal(res.line, 'Woznica mowi do ciebie: w ArkSylab dialekt elf: spelnione zadanie');
   assert.equal(res.mode, 'open');
 });
 
@@ -93,7 +93,7 @@ test('processLine: keyed line gets the (haslo) marker', () => {
   const res = codec.processLine(`Jakis mezczyzna szepcze do ciebie: ${wire}`, { key });
   assert.ok(res.matched);
   assert.equal(res.line,
-    'Jakis mezczyzna szepcze do ciebie: w ArkSylab (haslo): tajna wiadomosc');
+    'Jakis mezczyzna szepcze do ciebie: w ArkSylab dialekt ogr (haslo): tajna wiadomosc');
 });
 
 test('processLine: space-before-colon variant preserved', () => {
@@ -101,7 +101,7 @@ test('processLine: space-before-colon variant preserved', () => {
   const { wire } = codec.encodeForSend('abc', { mode: 'open', dialectId: 0 });
   const res = codec.processLine(`Kapitan krzyczy : ${wire}`, {});
   assert.ok(res.matched);
-  assert.equal(res.line, `Kapitan krzyczy : w ArkSylab: abc`);
+  assert.equal(res.line, `Kapitan krzyczy : w ArkSylab dialekt czlowiek: abc`);
 });
 
 test('processLine: recipient prefix inside the payload is skipped', () => {
@@ -109,7 +109,7 @@ test('processLine: recipient prefix inside the payload is skipped', () => {
   const { wire } = codec.encodeForSend('do zobaczenia', { mode: 'open', dialectId: 4 });
   const res = codec.processLine(`Y mowi: do alabaster ${wire}`, {});
   assert.ok(res.matched);
-  assert.equal(res.line, 'Y mowi: w ArkSylab: do zobaczenia');
+  assert.equal(res.line, 'Y mowi: w ArkSylab dialekt polelf: do zobaczenia');
   assert.equal(res.skipTokens, 2);
 });
 
@@ -118,7 +118,7 @@ test('processLine: ppowiedz adverb prefix is skipped', () => {
   const { wire } = codec.encodeForSend('hej', { mode: 'open', dialectId: 0 });
   const res = codec.processLine(`Ktos krzyczy wesolo: ${wire}`, {});
   assert.ok(res.matched);
-  assert.equal(res.line, 'Ktos krzyczy wesolo: w ArkSylab: hej');
+  assert.equal(res.line, 'Ktos krzyczy wesolo: w ArkSylab dialekt czlowiek: hej');
 });
 
 test('processLine: natural speech and foreign protocols pass untouched', () => {
@@ -154,7 +154,7 @@ test('processLine: own echo is replaced identically', () => {
   const { wire } = codec.encodeForSend('do siebie', { mode: 'open', dialectId: 0 });
   const res = codec.processLine(`Mowisz: ${wire}`, {});
   assert.ok(res.matched);
-  assert.equal(res.line, 'Mowisz: w ArkSylab: do siebie');
+  assert.equal(res.line, 'Mowisz: w ArkSylab dialekt czlowiek: do siebie');
 });
 
 test('processLine: autocorrected payload (capitalized + dot) still decodes', () => {
@@ -163,7 +163,7 @@ test('processLine: autocorrected payload (capitalized + dot) still decodes', () 
   const autocorrected = wire.charAt(0).toUpperCase() + wire.slice(1) + '.';
   const res = codec.processLine(`X mowi: ${autocorrected}`, {});
   assert.ok(res.matched);
-  assert.equal(res.line, 'X mowi: w ArkSylab: abc');
+  assert.equal(res.line, 'X mowi: w ArkSylab dialekt czlowiek: abc');
 });
 
 test('processLine: empty payload lines are ignored', () => {
@@ -222,6 +222,6 @@ test('CRLF hardening: matchSpeakingLine and processLine handle raw telnet CR and
     assert.ok(res.matched, 'processLine must decode CRLF raw line');
     assert.equal(res.content, text);
     assert.ok(!res.line.includes('\r'), 'output line must not contain stray CR');
-    assert.equal(res.line, `Arahi mowi do ciebie: w ArkSylab: ${text}`);
+    assert.equal(res.line, `Arahi mowi do ciebie: w ArkSylab dialekt krasnolud: ${text}`);
   }
 });

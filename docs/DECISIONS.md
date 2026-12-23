@@ -1,6 +1,6 @@
 # ArkSylab design decisions (normative)
 
-Status: 2026-12-22. Current package version: 1.1.2. This document
+Status: 2026-12-22. Current package version: 1.2.0. This document
 supersedes chat agreements; all decisions are closed unless marked
 otherwise. Translated to English in
 the wave 0.5 language pass; the Polish game-domain literals (commands,
@@ -34,6 +34,7 @@ form help and messages display. The vocabulary lives in the library
 /arksylab colors open|keyed    (pl: otwarte|haslowe)  opens the NATIVE color picker
 /arksylab colors open|keyed <#rrggbb>      sets the color directly (hex fallback)
 /arksylab colors reset         (pl: kolory reset)  back to the defaults
+/arksylab echo on|off          local raw speech preview (default: off; bare /arksylab echo shows state)
 /arksylab width auto|reset     (pl: szerokosc auto|reset)  screen width auto (default) or restore original
 /arksylab status               state: passphrase, dialect, colors, width (if configured)
 /arksylab help                 (pl: pomoc)  full help
@@ -212,19 +213,34 @@ ash <speaking command> <content>    keyed encoding
 - Replacement rule: the game prefix stays byte for byte (including the
   space-before-colon variant), the payload is replaced by the marker +
   content:
-  - open mode: `X mowi: w ArkSylab: <content>`
-  - keyed mode: `X mowi: w ArkSylab (haslo): <content>`
-  English markers (generic profile): `in ArkSylab: <content>` and
-  `in ArkSylab (pass): <content>` - the `(haslo)`/`(pass)` marker ALWAYS
-  stays in text alongside the mode color (owner decision 2026-12-22:
-  never color-only; only the receiver who decoded the message sees
-  the marker at all, because a failed decode leaves the line
-  untouched).
+  - open mode (PL): `X mowi: w ArkSylab dialekt <nazwa PL>: <content>`
+  - keyed mode (PL): `X mowi: w ArkSylab dialekt <nazwa PL> (haslo): <content>`
+  - English markers (generic profile): `in ArkSylab dialect <en name>: <content>`
+    and `in ArkSylab dialect <en name> (pass): <content>`.
+  The `<nazwa PL>`/`<en name>` comes from `profile.dialectNames[tables.byId[dialectId].key]`
+  (fallback to `tab.key` when a name is missing, or to the classic
+  `profile.markers` string `w ArkSylab:` / `w ArkSylab (haslo):` /
+  `in ArkSylab:` / `in ArkSylab (pass):` when `dialectId` has no table entry).
+  Adapters and `codec.processLine` build the marker with the shared pure
+  helper `buildSpeechMarker(profile, mode, dialectId, tables)` (also exposed
+  on the codec instance). The `(haslo)`/`(pass)` tag ALWAYS stays in text
+  alongside the mode color (owner decision 2026-12-22: never color-only;
+  only the receiver who decoded the message sees the marker at all,
+  because a failed decode leaves the line untouched).
 - Colors: prefix in the default color, marker and content in the mode
   color (`/arksylab kolory`).
-- Own echo identically, e.g. `Szepczesz do X: w ArkSylab (haslo): <content>`.
-- **One-line invariant:** zero gags, zero appended lines, zero tooltips.
-  The plugin never changes the number of game lines.
+- Own echo identically, e.g. `Szepczesz do X: w ArkSylab dialekt czlowiek (haslo): <content>`.
+- **Default one-line invariant (`/arksylab echo off`, the default):** zero gags,
+  zero appended lines, zero tooltips. With `echo off` the plugin never changes
+  the number of game lines.
+- **Opt-in raw speech preview (`/arksylab echo on`, per character, stored locally):**
+  for every successfully decoded speech line (own echoes and other speakers
+  alike) the adapter shows two lines in strict order: first the raw server
+  line with syllables rendered by the native client path, then the decoded
+  line with the dialect marker and mode color. Undecoded (`pass`) lines and
+  learner `mask` lines still render exactly once. This setting never sends
+  `echo +/-` to the game server: own echoes only arrive when server echo is
+  enabled. `/arksylab echo` without arguments prints the current state.
 - A failed decode attempt (foreign passphrase, no passphrase set,
   corrupted stream): the line passes through untouched ("if it cannot
   decode it, it does not") - owner decision 2026-12-22: never any
@@ -338,7 +354,7 @@ stages live in their own repositories.
 ## 9. Display colors (approved 2026-12-22)
 
 - Mode distinction NEVER relies on color alone - the textual marker
-  `w ArkSylab:` / `w ArkSylab (haslo):` stays the mandatory layer
+  `w ArkSylab dialekt <nazwa>:` / `w ArkSylab dialekt <nazwa> (haslo):` stays the mandatory layer
   (normative, see sec. 4).
 - Default colors: open `#35c4ff` (bright cyan), keyed `#b48cff`
   (lavender). Red/green/yellow are avoided - taken by combat UI, HP

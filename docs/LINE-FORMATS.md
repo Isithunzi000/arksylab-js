@@ -120,7 +120,7 @@ text in Mudlet) - see DECISIONS sec. 4.
 ## 5. Mandatory golden fixtures for tests
 
 - every shape from table 1 x open/keyed mode x autocorrect variant
-  (yes/no): replacement in the `w ArkSylab[ (haslo)]:` format;
+  (yes/no): replacement in the `w ArkSylab dialekt <nazwa>[ (haslo)]:` format;
 - negatives: frames of the existing protocol (marker `123ABC`/`123ABD`),
   natural NPC speech (`Nie tu!`), quotes, text with apostrophes;
 - own echo of all shapes from table 2;
