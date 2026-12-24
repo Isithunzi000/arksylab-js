@@ -40,14 +40,17 @@ pass and decode 100%). Without an adverb the `"` shortcut renders to
 other players as `mowi` (same verb as `powiedz`); with an adverb it
 renders as `mowi <przyslowek>` (live-measured on 1.1.1).
 
-Plugin input and output details for `'` and `"` (same in www, Dargoth and
-Mudlet plugins): input accepts both glued (`'czesc`, `"czesc`, `'do ...`,
-`"wesolo do ...`) and spaced (`' czesc`, `" czesc`, `" wesolo ...`) forms
-because the parser trims the text after the quote mark. Outgoing commands
-from `buildSendLine` always put one space after the quote mark (`' <wire>`,
-`' do <cel> <wire>`, `" <wire>`, `" <adverb> <wire>`), even though the help
-syntax shows the shortcut glued. Full adverb vocabulary and abbreviation
-rules: see [GAME-HELP-ADVERBS.md](GAME-HELP-ADVERBS.md).
+Live-verified shortcut spacing (2026-12-24 on Arkadia, www client input):
+`"czesc`, `" czesc`, `"do siebie czesc`, `" do siebie czesc`,
+`"wesolo do siebie czesc`, `" wesolo do siebie czesc` and `'czesc`,
+`' czesc`, `'do siebie czesc`, `' do siebie czesc` all produce the exact
+same game lines (`Mowisz: Czesc.`, `Mowisz do siebie: Czesc.`, `Mowisz
+wesolo do siebie: Czesc.`). One space after `'` or `"` is therefore
+confirmed on the live server for plain text, recipient and adverb forms.
+`buildSendLine` always emits one space after the quote mark, which is
+valid on the server. Full adverb vocabulary, abbreviation rules and
+live-verified adverb-slot parsing algorithm: see
+[GAME-HELP-ADVERBS.md](GAME-HELP-ADVERBS.md).
 
 ## krzyknij / pkrzyknij
 
