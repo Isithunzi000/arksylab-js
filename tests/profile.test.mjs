@@ -64,3 +64,11 @@ test('keyed display markers carry the pass tag in both host profiles', () => {
   assert.equal(genericProfile.markers.open, 'in ArkSylab:');
   assert.equal(genericProfile.markers.keyed, 'in ArkSylab (pass):');
 });
+
+test('adverb parser profile parameters exist and generic defaults never strip words', () => {
+  assert.equal(arkadiaProfile.adverbMinAbbrLength, 3);
+  assert.equal(arkadiaProfile.adverbNoneToken, '.');
+  assert.equal(arkadiaProfile.adverbs.length, 1274);
+  assert.deepEqual([...genericProfile.adverbs], []);
+  assert.equal(genericProfile.adverbNoneToken, null);
+});

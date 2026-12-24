@@ -183,8 +183,33 @@ table (the id travels in the header), it only tries tables to recover
 6-bit indices, and matching dialectId plus CRC/tag validation pick
 the winner.
 
+
+## Speech adverb and recipient parser (1.3.0)
+
+`parseSpeechFrame(profile, argsText)` and `matchAdverbPrefix(profile, tokens)` use
+the profile's sorted `adverbs` vocabulary (1274 ASCII entries in Arkadia),
+`adverbMinAbbrLength` (3), `adverbNoneToken` (`.`) and `adverbOptionalCarriers`
+(`ppowiedz` and `"` for Arkadia). Prefix matching tries 2-word phrases before
+1-word tokens with binary lower-bound search (`O(log N)`), passes the player's
+typed abbreviation (or `.`) through as `adverb`, and falls back to whole plain
+text for `ppowiedz` when a matched adverb has no content after it. `pkrzyknij`
+requires non-empty text after a matched adverb and never parses `do` recipients.
+Default `genericProfile` has an empty `adverbs` list, so it never strips words.
+
+`pickTarget` takes only pure data callbacks (`deps.getObjects`,
+`deps.getOdmianaForms`) and returns `{ target, content }` or `{ error: 'missing' }`.
+It combines the inflected phrase pool with passive `desc` span matching on GMCP
+data when no manual `odmien` cache exists. Example (imports only public exports):
+
+```js
+import { arkadiaProfile, parseSpeechFrame, matchAdverbPrefix } from 'arksylab-js';
+
+const frame = parseSpeechFrame(arkadiaProfile, 'ppowiedz skr witaj');
+const prefix = matchAdverbPrefix(arkadiaProfile, ['przez', 'r', 'czesc']);
+```
+
 ## Rules
 
 - Zero sensitive data, zero profanity (enforced by repository tests).
 - Content maintained at a safe-to-publish standard; MIT license.
-- Current package version: 1.2.0. Version 1.0.0 established this engine as stable and independent of client adapter stages.
+- Current package version: 1.3.0. Version 1.0.0 established this engine as stable and independent of client adapter stages.

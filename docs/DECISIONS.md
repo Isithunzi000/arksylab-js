@@ -1,6 +1,6 @@
 # ArkSylab design decisions (normative)
 
-Status: 2026-12-22. Current package version: 1.2.0. This document
+Status: 2026-12-22. Current package version: 1.3.0. This document
 supersedes chat agreements; all decisions are closed unless marked
 otherwise. Translated to English in
 the wave 0.5 language pass; the Polish game-domain literals (commands,
@@ -385,3 +385,29 @@ stages live in their own repositories.
   name registry rejects duplicates); preview text contrast via
   luminance.
 
+### 1.3.0 speech frame and recipient parser (normative, supersedes positional adverb guess)
+
+- Adverb matching is vocabulary-based (`matchAdverbPrefix`): longest token span
+  `S` from 2 down to 1, binary `lower_bound` on sorted ASCII `profile.adverbs`
+  with plain `startsWith` prefix check; `S=1` requires `adverbMinAbbrLength` (3)
+  or exact `adverbNoneToken` (`.`). Returned `phrase` is the typed token span
+  joined by one space (or `.`), passed unchanged on the wire so the server
+  expands it (`przez` -> `przez lzy`).
+- `parseSpeechFrame` never guesses `tokens[1]` as adverb. On `ppowiedz` and `"`
+  a matched adverb followed by nothing falls back to the whole `restText` as
+  plain text (`adverb = null`); on `pkrzyknij` a matched adverb with no following
+  text refuses locally (plugins encode only non-empty content). `do` is a target
+  marker on `ppowiedz`/`"` only at token 0 or immediately after a matched
+  adverb. `powiedz`/`'` and `krzyknij` never take adverbs.
+- `pickTarget` (pure callbacks, no GMCP I/O, zero `odmien` commands) keeps Layer A
+  (`ob_<num>`, optional `@` shortcut resolution via `options.allowShortcuts`,
+  longest inflected pool phrase with `preferCase` tie-break, immediate refusal
+  on empty content after pool hit), adds Layer B (longest `k <= min(n, typed)`
+  span ending on strict `wordsMatch` noun match with preceding typed words as an
+  ordered subsequence of `desc` adjectives via relaxed `adjectiveWordsMatch`;
+  global max `k` then fewer skipped adjectives then first GMCP index; empty
+  content after chosen `k` refuses and never shrinks `k`), and keeps Layer C
+  (first-token fallback for alias keywords). Word prefix lengths are measured
+  in UTF-16 code units identically in JS and Lua ports.
+- Passive `odmien` only: plugins pass the existing RAM LRU cache callbacks and
+  never send `odmien` to query objects.

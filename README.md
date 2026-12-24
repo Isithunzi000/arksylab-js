@@ -43,13 +43,32 @@ also expects the target `<komu>` in the dative case (see
 
 | Package | Contents |
 |---|---|
-| [`arksylab-js`](packages/arksylab-js/README.md) | Protocol core: syllabic encoding, the frame (open/keyed modes), ChaCha20-Poly1305 + scrypt, line detection, the codec facade, host profiles, the `en`/`pl` message catalog, the bilingual `/arksylab` command vocabulary, send validation helpers, screen-width auto/reset state machine (`widthControl`), dialect-aware display markers (`buildSpeechMarker`) and raw speech preview argument parsing (`parseEchoArgs`). Usage examples and the dialect table. |
+| [`arksylab-js`](packages/arksylab-js/README.md) | Protocol core: syllabic encoding, the frame (open/keyed modes), ChaCha20-Poly1305 + scrypt, line detection, the codec facade, host profiles, the `en`/`pl` message catalog, the bilingual `/arksylab` command vocabulary, send validation helpers, screen-width auto/reset state machine (`widthControl`), dialect-aware display markers (`buildSpeechMarker`) raw speech preview argument parsing (`parseEchoArgs`), and the pure speech adverb and recipient parser (`matchAdverbPrefix`, `parseSpeechFrame`, `pickTarget`, `wordsMatch`). Usage examples and the dialect table. |
 
-Current package version: 1.2.0.
+Current package version: 1.3.0.
 
 This repository is an npm workspaces monorepo; the syllable tables and
 the golden cross-language vectors live in `vectors/` and are the source
 of truth for every client port.
+
+## Speech parser API (1.3.0)
+
+`parseSpeechFrame(profile, argsText)` splits the argument text (after the local
+`as`/`ash` prefix is stripped) into a JSON-friendly frame with string fields
+`mode` (`plain`, `target`, `refuse`, `unknown_carrier`), `carrier`, `adverb`
+(player-typed phrase or `.`, empty string when none), `text` (plain text to
+encode, or the recipient-source text for `target`), `preferCase`,
+`recipientPrefix`, `token` and `reason`. It never cuts an unrecognised word from
+plain speech, passes `adverb` through exactly as typed (`buildSendLine` then
+receives `adverb || null`), and refuses `pkrzyknij <adverb>` without content.
+
+`pickTarget(text, preferCase, allowSingleWordFallback, deps, options)` is a pure
+synchronous function over passive GMCP `desc` and the session RAM `odmien` cache
+callbacks (`deps.getObjects`, `deps.getOdmianaForms`). Layer A handles explicit
+`ob_<num>` (and `@shortcut` only with `options.allowShortcuts: true`) and the
+inflected phrase pool; Layer B matches the longest ordered adjective subsequence
+plus noun against `desc` even with an empty `odmien` cache; Layer C falls back to
+the first word for alias keywords. It never sends `odmien` or any game command.
 
 ## Documents
 

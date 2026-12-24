@@ -1,6 +1,6 @@
 {
   "name": "arksylab-js",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "ArkSylab protocol core: syllabic steganographic speech encoding for MUD games, open and keyed (ChaCha20-Poly1305) modes, eight racial dialect tables bundled in the package, speaking-line detection, EN/PL message catalog. Zero dependencies, ESM, Node >= 18 and browsers. Host-agnostic via profiles, ships with an Arkadia profile.",
   "author": "Isithunzi000",
   "license": "MIT",
