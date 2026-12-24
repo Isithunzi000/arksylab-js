@@ -34,7 +34,7 @@ form help and messages display. The vocabulary lives in the library
 /arksylab colors open|keyed    (pl: otwarte|haslowe)  opens the NATIVE color picker
 /arksylab colors open|keyed <#rrggbb>      sets the color directly (hex fallback)
 /arksylab colors reset         (pl: kolory reset)  back to the defaults
-/arksylab echo on|off          local raw speech preview (default: off; bare /arksylab echo shows state)
+/arksylab echo on|off          local raw speech preview (default: on; bare /arksylab echo shows state; off selects one line)
 /arksylab width auto|reset     (pl: szerokosc auto|reset)  screen width auto (default) or restore original
 /arksylab status               state: passphrase, dialect, colors, width (if configured)
 /arksylab help                 (pl: pomoc)  full help
@@ -230,17 +230,22 @@ ash <speaking command> <content>    keyed encoding
 - Colors: prefix in the default color, marker and content in the mode
   color (`/arksylab kolory`).
 - Own echo identically, e.g. `Szepczesz do X: w ArkSylab dialekt czlowiek (haslo): <content>`.
-- **Default one-line invariant (`/arksylab echo off`, the default):** zero gags,
-  zero appended lines, zero tooltips. With `echo off` the plugin never changes
-  the number of game lines.
-- **Opt-in raw speech preview (`/arksylab echo on`, per character, stored locally):**
+- **Raw speech preview by default (`/arksylab echo on`, the default for any
+  character without a saved `echo` choice; stored per character locally):**
   for every successfully decoded speech line (own echoes and other speakers
   alike) the adapter shows two lines in strict order: first the raw server
   line with syllables rendered by the native client path, then the decoded
   line with the dialect marker and mode color. Undecoded (`pass`) lines and
   learner `mask` lines still render exactly once. This setting never sends
   `echo +/-` to the game server: own echoes only arrive when server echo is
-  enabled. `/arksylab echo` without arguments prints the current state.
+  enabled. `/arksylab echo` without arguments prints the current state (it
+  does not toggle). An explicit saved choice (`on` or `off`) in adapter storage
+  always wins over this default. No gag, appended line or tooltip is added
+  for lines that do not decode.
+- **One-line mode (`/arksylab echo off`):** explicit `/arksylab echo off` switches
+  a character to one decoded line per decoded speech line (the dialect marker
+  and content replace only the syllable payload), with zero appended lines and
+  zero tooltips; `/arksylab echo on` switches back to two lines.
 - A failed decode attempt (foreign passphrase, no passphrase set,
   corrupted stream): the line passes through untouched ("if it cannot
   decode it, it does not") - owner decision 2026-12-22: never any

@@ -101,7 +101,7 @@ const res = codec.processLine(`Woznica mowi do ciebie: ${wire}`, { key });
 // or { matched: false } - the line stays untouched
 ```
 
-Custom or externally loaded tables still work through `loadDialects(raw)`. `buildSpeechMarker(profile, mode, dialectId, tables)` returns the dialect marker used by `processLine` (adapters use it for fail-closed verification). For the local raw speech preview command, `parseEchoArgs(tokens)` parses `[]` -> `status`, `on`/`off` -> `set` and anything else -> `error` (`UNKNOWN_ECHO_ARG`); `buildHelp` includes the `/arksylab echo` help lines. Showing the raw server line before the decoded line (two lines instead of one) is an opt-in adapter behavior controlled per character by `/arksylab echo on` (default `off`).
+Custom or externally loaded tables still work through `loadDialects(raw)`. `buildSpeechMarker(profile, mode, dialectId, tables)` returns the dialect marker used by `processLine` (adapters use it for fail-closed verification). For the local raw speech preview command, `parseEchoArgs(tokens)` parses `[]` -> `status`, `on`/`off` -> `set` and anything else -> `error` (`UNKNOWN_ECHO_ARG`); `buildHelp` includes the `/arksylab echo` help lines. Showing the raw server line before the decoded line (two lines instead of one) is an adapter behavior controlled per character by `/arksylab echo on` (default `on`); `/arksylab echo off` switches to one decoded line and bare `/arksylab echo` prints the current state.
 
 Send-side validation and alias expansion (what an adapter does with `as`/`ash`):
 

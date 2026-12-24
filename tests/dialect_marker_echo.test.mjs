@@ -125,9 +125,19 @@ test('echo and help messages render cleanly in EN and PL with no leftover placeh
   assert.ok(!enHelp.includes('width') && !enHelp.includes('szerokosc'));
 });
 
-test('DECISIONS section 4 documents the dialect marker and opt-in echo preview', () => {
+test('DECISIONS section 4 and package README document the dialect marker and default-on echo preview', () => {
   const t = readFileSync(join(root, 'docs/DECISIONS.md'), 'utf8').replace(/\s+/g, ' ');
   assert.ok(t.includes('w ArkSylab dialekt '), 'DECISIONS missing PL dialect marker');
   assert.ok(t.includes('in ArkSylab dialect '), 'DECISIONS missing EN dialect marker');
   assert.ok(t.includes('/arksylab echo on') && t.includes('/arksylab echo off'), 'DECISIONS missing echo on/off doc');
+  assert.ok(t.includes('default: on'), 'DECISIONS summary should state default: on');
+  assert.ok(t.includes('Raw speech preview by default'), 'DECISIONS sec. 4 missing default-on raw preview heading');
+  assert.ok(t.includes('One-line mode (`/arksylab echo off`)'), 'DECISIONS sec. 4 missing explicit one-line mode');
+  assert.ok(!t.includes('default: off') && !t.includes('Default one-line invariant') && !t.includes('Opt-in raw speech preview'),
+    'DECISIONS still describes echo preview as default off or opt-in');
+
+  const r = readFileSync(join(root, 'packages/arksylab-js/README.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(r.includes('default `on`'), 'package README should document default `on`');
+  assert.ok(!r.includes('(default `off`)') && !r.includes('opt-in adapter behavior'),
+    'package README still describes raw preview as opt-in with default off');
 });
