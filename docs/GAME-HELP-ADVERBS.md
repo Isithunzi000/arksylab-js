@@ -11,8 +11,9 @@ Rules confirmed for `ppowiedz` and `"`:
 1. Adverb matching uses the game adverb vocabulary above. Matching tries
    the longest input token span first (phrases in the list have at most
    2 words):
-   - `S = 2`: the two-token phrase matches a multi-word list entry (or its
-     word-boundary start).
+   - `S = 2`: the two-token phrase matches as a plain string prefix of a
+     multi-word list entry (so both `z podziwem` and abbreviated last word
+     `z podz` match `z podziwem` and consume 2 input tokens).
    - `S = 1`: token `.` means "no adverb" (dot suppressed); otherwise a
      token of length >= 3 matches the first alphabetical list entry that
      starts with it. Two-letter tokens (`sk`) never abbreviate.
@@ -38,6 +39,11 @@ Rules confirmed for `ppowiedz` and `"`:
      (`czesc` is not an adverb -> whole string plain speech, `do siebie`
      NOT used as recipient)
    - `ppowiedz wesolo do siebie wesolo` -> `Mowisz wesolo do siebie: Wesolo.`
+   - Additional micro-probes confirmed 2026-12-24:
+     `ppowiedz bez witaj` -> `Mowisz bez ceregieli: Witaj.`,
+     `ppowiedz z podz witaj` -> `Mowisz z podziwem: Witaj.`.
+     With plain string-prefix matching for S=1 and S=2 (longest S first)
+     the model reproduces 47/47 observed `ppowiedz`/`"` outputs.
 3. For `pkrzyknij` (`Krzyczysz`):
    - Same adverb matcher at start; non-matching first token means whole
      input is plain text without adverb (`pkrzyknij czesc witaj` ->
@@ -46,7 +52,9 @@ Rules confirmed for `ppowiedz` and `"`:
    - Multi-word adverbs work (`pkrzyknij przez lzy witaj` ->
      `Krzyczysz przez lzy: Witaj.`).
    - Valid adverb with no following text prints `Krzyczysz <adverb>.`
-     (`pkrzyknij wesolo` -> `Krzyczysz wesolo.`).
+     (`pkrzyknij wesolo` -> `Krzyczysz wesolo.`). `do` after an adverb in
+     `pkrzyknij` is plain text: `pkrzyknij wesolo do siebie czesc` ->
+     `Krzyczysz wesolo: Do siebie czesc.`.
 
 Known plugin mismatch consequences (Mudlet `send.lua`, www `send.js`,
 Dargoth `send.ts` - all share the same old `decideSend` parser):
